@@ -1,0 +1,29 @@
+{
+  "block": 26559140,
+  "block_hash": "0xd5a164008e0ee6a11fb3c305516a7526e1c00d01713245e0bb41b0b27eefb5c7",
+  "capture_ms": 4998,
+  "chain_id": 1,
+  "coverage": {
+    "empty": 0,
+    "examined": 300,
+    "factory_counts": {},
+    "ranked": 0,
+    "unpriced": 0,
+    "unreadable": 0
+  },
+  "discovery": {
+    "method": "fixed_catalog",
+    "route_focus": null,
+    "topology_excluded": 0
+  },
+  "max_candidates_per_factory": null,
+  "missing_decimals": 2,
+  "ranking": "Verified nonempty pools in input catalog order",
+  "ranking_asset": null,
+  "requested_pools": 300,
+  "rpc_ms": 4996,
+  "rpc_requests": 12,
+  "saved_pools": 300,
+  "tokens": 254,
+  "version": 2
+}

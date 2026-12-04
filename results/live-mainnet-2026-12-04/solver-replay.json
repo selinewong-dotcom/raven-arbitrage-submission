@@ -1,0 +1,231 @@
+{
+  "start_token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+  "max_input_wei": 1000000000000000000,
+  "max_hops": 4,
+  "blocks": [
+    {
+      "block_number": 26559139,
+      "block_hash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+      "pool_count": 300,
+      "token_count": 254,
+      "structural_routes": 736,
+      "profitable_routes": 137,
+      "marginal_winner": {
+        "tokens": [
+          "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "0xeb4c2781e4eba804ce9a9803c67d0893436bb27d",
+          "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+          "0x4156d3342d5c385a87d264f90653733592000581",
+          "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+        ],
+        "pool_ids": [
+          "0x81fbef4704776cc5bba0a5df3a90056d2c6900b3",
+          "0xdd71f5e002143d34ea24696600bc4d82b904fafa",
+          "0xb87f05a56b1d61887a7e00bba7ce4879174b9c26",
+          "0x0db1a0061270418037fd9839dff08b8377b55e1d"
+        ],
+        "marginal_rate": "18560306174469995921745318572370366274155834654384611103/17576899236868405318706142670168384647105170778125000000",
+        "amount_in": 10255822411161648,
+        "amount_out": 10538833137809147,
+        "profit_after_pool_fees": 283010726647499,
+        "profit_upper_bound": 283010751803945,
+        "hop_outputs_raw": [
+          209186,
+          16057733,
+          147384567819,
+          10538833137809147
+        ]
+      },
+      "sized_winner": {
+        "tokens": [
+          "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2",
+          "0xbcda9e0658f4eecf56a0bd099e6dbc0c91f6a8c2",
+          "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+        ],
+        "pool_ids": [
+          "0xc2adda861f89bbb333c90c492cb837741916a225",
+          "0xf15e21e1c90f851b735778c001aa22a635bf9dbc",
+          "0xaa3d98e1ba725fdc1bd94c818d5bc3968ad73b63",
+          "0x0d4a11d5eeaac28ec3f61d100daf4d40471f1852"
+        ],
+        "marginal_rate": "15638697687882338385430635558679752286556260864324292282091403991851621/15041728581715739411664980314093738926882683677120992819183412000000000",
+        "amount_in": 31777232572435449,
+        "amount_out": 32401677296420830,
+        "profit_after_pool_fees": 624444723985381,
+        "profit_upper_bound": 624444724014401,
+        "hop_outputs_raw": [
+          50847245364675690,
+          16331604191,
+          49770581,
+          32401677296420830
+        ]
+      },
+      "global_profit_upper_bound_wei": 624444724014401,
+      "optimality_gap_wei": 29020,
+      "index_stats": {
+        "indexed_routes": 736,
+        "candidate_routes": 736,
+        "evaluated_routes": 736,
+        "sized_routes": 137,
+        "cache_hits": 0,
+        "size_bands": 1,
+        "cached_caps": 1
+      }
+    },
+    {
+      "block_number": 26559140,
+      "block_hash": "0xd5a164008e0ee6a11fb3c305516a7526e1c00d01713245e0bb41b0b27eefb5c7",
+      "pool_count": 300,
+      "token_count": 254,
+      "structural_routes": 736,
+      "profitable_routes": 137,
+      "marginal_winner": {
+        "tokens": [
+          "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "0xeb4c2781e4eba804ce9a9803c67d0893436bb27d",
+          "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+          "0x4156d3342d5c385a87d264f90653733592000581",
+          "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+        ],
+        "pool_ids": [
+          "0x81fbef4704776cc5bba0a5df3a90056d2c6900b3",
+          "0xdd71f5e002143d34ea24696600bc4d82b904fafa",
+          "0xb87f05a56b1d61887a7e00bba7ce4879174b9c26",
+          "0x0db1a0061270418037fd9839dff08b8377b55e1d"
+        ],
+        "marginal_rate": "18560306174469995921745318572370366274155834654384611103/17576899236868405318706142670168384647105170778125000000",
+        "amount_in": 10255822411161648,
+        "amount_out": 10538833137809147,
+        "profit_after_pool_fees": 283010726647499,
+        "profit_upper_bound": 283010751803945,
+        "hop_outputs_raw": [
+          209186,
+          16057733,
+          147384567819,
+          10538833137809147
+        ]
+      },
+      "sized_winner": {
+        "tokens": [
+          "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2",
+          "0xbcda9e0658f4eecf56a0bd099e6dbc0c91f6a8c2",
+          "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+        ],
+        "pool_ids": [
+          "0xc2adda861f89bbb333c90c492cb837741916a225",
+          "0xf15e21e1c90f851b735778c001aa22a635bf9dbc",
+          "0xaa3d98e1ba725fdc1bd94c818d5bc3968ad73b63",
+          "0x0d4a11d5eeaac28ec3f61d100daf4d40471f1852"
+        ],
+        "marginal_rate": "15638697687882338385430635558679752286556260864324292282091403991851621/15041728581715739411664980314093738926882683677120992819183412000000000",
+        "amount_in": 31777232572435449,
+        "amount_out": 32401677296420830,
+        "profit_after_pool_fees": 624444723985381,
+        "profit_upper_bound": 624444724014401,
+        "hop_outputs_raw": [
+          50847245364675690,
+          16331604191,
+          49770581,
+          32401677296420830
+        ]
+      },
+      "global_profit_upper_bound_wei": 624444724014401,
+      "optimality_gap_wei": 29020,
+      "index_stats": {
+        "indexed_routes": 736,
+        "candidate_routes": 736,
+        "evaluated_routes": 80,
+        "sized_routes": 6,
+        "cache_hits": 656,
+        "size_bands": 1,
+        "cached_caps": 1
+      }
+    }
+  ],
+  "transition": {
+    "mode": "selective",
+    "changed_pools": 1,
+    "dirty_routes": 80,
+    "candidate_routes": 736,
+    "topology_rebuilt": false,
+    "changed_pool_ids": [
+      "0x004375dff511095cc5a197a54140a24efef3a416"
+    ],
+    "positive_entered": 0,
+    "positive_exited": 0,
+    "positive_at_both": 137
+  },
+  "timing": {
+    "repeats": 16,
+    "python": "3.11.16",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "protocol": "Second block, complete ranked reports. First run discarded per method. Method order alternates. Timings start from in-memory pools and exclude RPC, disk, validation and the indexed first-block setup recorded separately.",
+    "fresh_pruned": {
+      "median_ms": 38.002375,
+      "samples_ms": [
+        37.914334,
+        37.953625,
+        37.840625,
+        38.065334,
+        37.943833,
+        37.828458,
+        38.068,
+        38.003791,
+        37.914166,
+        39.269583,
+        38.160416,
+        38.924,
+        37.971625,
+        38.000959,
+        38.444833,
+        38.233041
+      ]
+    },
+    "indexed_update_and_query": {
+      "median_ms": 2.759896,
+      "samples_ms": [
+        2.720542,
+        2.770334,
+        2.709709,
+        2.7615,
+        2.695791,
+        2.740667,
+        3.235041,
+        2.746292,
+        2.708208,
+        2.812625,
+        3.103375,
+        2.8525,
+        2.786083,
+        2.758292,
+        2.739,
+        3.339667
+      ]
+    },
+    "indexed_first_block_build_and_query": {
+      "median_ms": 39.439750000000004,
+      "samples_ms": [
+        39.078333,
+        39.252416,
+        39.761916,
+        39.165,
+        39.56225,
+        39.193125,
+        39.551167,
+        39.189875,
+        38.972917,
+        39.638708,
+        40.01675,
+        44.748459,
+        39.454,
+        39.731083,
+        39.293042,
+        39.4255
+      ]
+    }
+  }
+}

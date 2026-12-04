@@ -1,0 +1,32 @@
+{
+  "block": 26559139,
+  "block_hash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+  "capture_ms": 13795,
+  "chain_id": 1,
+  "coverage": {
+    "empty": 21,
+    "examined": 2000,
+    "factory_counts": {
+      "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f": 529300,
+      "0xc0aee478e3658e2610c5f7a4a2e1777ce9e4f2ac": 4845
+    },
+    "ranked": 1752,
+    "unpriced": 227,
+    "unreadable": 0
+  },
+  "discovery": {
+    "method": "factory",
+    "route_focus": null,
+    "topology_excluded": 0
+  },
+  "max_candidates_per_factory": 1000,
+  "missing_decimals": 2,
+  "ranking": "Direct depth in the ranking asset, otherwise the smaller side valued via the sample's deepest direct pools",
+  "ranking_asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+  "requested_pools": 300,
+  "rpc_ms": 13784,
+  "rpc_requests": 87,
+  "saved_pools": 300,
+  "tokens": 254,
+  "version": 2
+}

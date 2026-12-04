@@ -1,0 +1,30 @@
+{
+  "chain_id": 1,
+  "provider": "ethereum-rpc.publicnode.com",
+  "retrieved_utc": "2026-12-04T20:34:22Z",
+  "source": "eth_chainId and eth_getBlockByNumber by height with finalized head check",
+  "finalized_head_at_verification": {
+    "number": 26559139,
+    "hash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447"
+  },
+  "blocks": [
+    {
+      "number": 26559139,
+      "hash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+      "parent_hash": "0x74039a0dce8854c7668ac816f709f4356381c8c116ae567930166c6b194db593",
+      "finalized_at_verification": true,
+      "timestamp_unix": 1796415575,
+      "timestamp_utc": "2026-12-04T20:19:35Z",
+      "base_fee_per_gas_wei": 2731607040
+    },
+    {
+      "number": 26559140,
+      "hash": "0xd5a164008e0ee6a11fb3c305516a7526e1c00d01713245e0bb41b0b27eefb5c7",
+      "parent_hash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+      "finalized_at_verification": false,
+      "timestamp_unix": 1796415587,
+      "timestamp_utc": "2026-12-04T20:19:47Z",
+      "base_fee_per_gas_wei": 2715859941
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "chain_id": 1,
+  "endpoint": "https://ethereum-rpc.publicnode.com",
+  "retrieved_utc": "2026-12-04T20:36:49Z",
+  "method": "eth_call",
+  "quote_function": "getAmountsOut(uint256,address[])",
+  "symbol_function": "symbol()",
+  "amount_units": "Raw token base units. The WETH cycle totals are in wei.",
+  "interpretation": "Each router quote is a separate read-only call with the previous hop output as input. This verifies pricing only. The calls omit token transfers, gas consumption and transaction inclusion.",
+  "blocks": [
+    {
+      "block_number": 26559139,
+      "block_hash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+      "input_wei": "31777232572435449",
+      "output_wei": "32401677296420830",
+      "quoted_gross_profit_wei": "624444723985381",
+      "hops": [
+        {
+          "pool": "0xc2adda861f89bbb333c90c492cb837741916a225",
+          "venue": "uniswap_v2",
+          "token_in": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "token_out": "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2",
+          "params": [
+            {
+              "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+              "data": "0xd06ca61f0000000000000000000000000000000000000000000000000070e539836ccbf900000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000002000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000009f8f72aa9304c8b593d555f12ef6589cc3a579a2"
+            },
+            {
+              "blockHash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+              "requireCanonical": true
+            }
+          ],
+          "input_base_units": "31777232572435449",
+          "solver_output_base_units": "50847245364675690",
+          "router_output_base_units": "50847245364675690"
+        },
+        {
+          "pool": "0xf15e21e1c90f851b735778c001aa22a635bf9dbc",
+          "venue": "sushiswap",
+          "token_in": "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2",
+          "token_out": "0xbcda9e0658f4eecf56a0bd099e6dbc0c91f6a8c2",
+          "params": [
+            {
+              "to": "0xd9e1ce17f2641f24ae83637ab66a2cca9c378b9f",
+              "data": "0xd06ca61f00000000000000000000000000000000000000000000000000b4a54cddc4c46a000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000009f8f72aa9304c8b593d555f12ef6589cc3a579a2000000000000000000000000bcda9e0658f4eecf56a0bd099e6dbc0c91f6a8c2"
+            },
+            {
+              "blockHash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+              "requireCanonical": true
+            }
+          ],
+          "input_base_units": "50847245364675690",
+          "solver_output_base_units": "16331604191",
+          "router_output_base_units": "16331604191"
+        },
+        {
+          "pool": "0xaa3d98e1ba725fdc1bd94c818d5bc3968ad73b63",
+          "venue": "sushiswap",
+          "token_in": "0xbcda9e0658f4eecf56a0bd099e6dbc0c91f6a8c2",
+          "token_out": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "params": [
+            {
+              "to": "0xd9e1ce17f2641f24ae83637ab66a2cca9c378b9f",
+              "data": "0xd06ca61f00000000000000000000000000000000000000000000000000000003cd7080df00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000002000000000000000000000000bcda9e0658f4eecf56a0bd099e6dbc0c91f6a8c2000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7"
+            },
+            {
+              "blockHash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+              "requireCanonical": true
+            }
+          ],
+          "input_base_units": "16331604191",
+          "solver_output_base_units": "49770581",
+          "router_output_base_units": "49770581"
+        },
+        {
+          "pool": "0x0d4a11d5eeaac28ec3f61d100daf4d40471f1852",
+          "venue": "uniswap_v2",
+          "token_in": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "token_out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "params": [
+            {
+              "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+              "data": "0xd06ca61f0000000000000000000000000000000000000000000000000000000002f7705500000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000002000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+            },
+            {
+              "blockHash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+              "requireCanonical": true
+            }
+          ],
+          "input_base_units": "49770581",
+          "solver_output_base_units": "32401677296420830",
+          "router_output_base_units": "32401677296420830"
+        }
+      ]
+    },
+    {
+      "block_number": 26559140,
+      "block_hash": "0xd5a164008e0ee6a11fb3c305516a7526e1c00d01713245e0bb41b0b27eefb5c7",
+      "input_wei": "31777232572435449",
+      "output_wei": "32401677296420830",
+      "quoted_gross_profit_wei": "624444723985381",
+      "hops": [
+        {
+          "pool": "0xc2adda861f89bbb333c90c492cb837741916a225",
+          "venue": "uniswap_v2",
+          "token_in": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "token_out": "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2",
+          "params": [
+            {
+              "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+              "data": "0xd06ca61f0000000000000000000000000000000000000000000000000070e539836ccbf900000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000002000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000009f8f72aa9304c8b593d555f12ef6589cc3a579a2"
+            },
+            {
+              "blockHash": "0xd5a164008e0ee6a11fb3c305516a7526e1c00d01713245e0bb41b0b27eefb5c7",
+              "requireCanonical": true
+            }
+          ],
+          "input_base_units": "31777232572435449",
+          "solver_output_base_units": "50847245364675690",
+          "router_output_base_units": "50847245364675690"
+        },
+        {
+          "pool": "0xf15e21e1c90f851b735778c001aa22a635bf9dbc",
+          "venue": "sushiswap",
+          "token_in": "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2",
+          "token_out": "0xbcda9e0658f4eecf56a0bd099e6dbc0c91f6a8c2",
+          "params": [
+            {
+              "to": "0xd9e1ce17f2641f24ae83637ab66a2cca9c378b9f",
+              "data": "0xd06ca61f00000000000000000000000000000000000000000000000000b4a54cddc4c46a000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000009f8f72aa9304c8b593d555f12ef6589cc3a579a2000000000000000000000000bcda9e0658f4eecf56a0bd099e6dbc0c91f6a8c2"
+            },
+            {
+              "blockHash": "0xd5a164008e0ee6a11fb3c305516a7526e1c00d01713245e0bb41b0b27eefb5c7",
+              "requireCanonical": true
+            }
+          ],
+          "input_base_units": "50847245364675690",
+          "solver_output_base_units": "16331604191",
+          "router_output_base_units": "16331604191"
+        },
+        {
+          "pool": "0xaa3d98e1ba725fdc1bd94c818d5bc3968ad73b63",
+          "venue": "sushiswap",
+          "token_in": "0xbcda9e0658f4eecf56a0bd099e6dbc0c91f6a8c2",
+          "token_out": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "params": [
+            {
+              "to": "0xd9e1ce17f2641f24ae83637ab66a2cca9c378b9f",
+              "data": "0xd06ca61f00000000000000000000000000000000000000000000000000000003cd7080df00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000002000000000000000000000000bcda9e0658f4eecf56a0bd099e6dbc0c91f6a8c2000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7"
+            },
+            {
+              "blockHash": "0xd5a164008e0ee6a11fb3c305516a7526e1c00d01713245e0bb41b0b27eefb5c7",
+              "requireCanonical": true
+            }
+          ],
+          "input_base_units": "16331604191",
+          "solver_output_base_units": "49770581",
+          "router_output_base_units": "49770581"
+        },
+        {
+          "pool": "0x0d4a11d5eeaac28ec3f61d100daf4d40471f1852",
+          "venue": "uniswap_v2",
+          "token_in": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "token_out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "params": [
+            {
+              "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d",
+              "data": "0xd06ca61f0000000000000000000000000000000000000000000000000000000002f7705500000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000002000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+            },
+            {
+              "blockHash": "0xd5a164008e0ee6a11fb3c305516a7526e1c00d01713245e0bb41b0b27eefb5c7",
+              "requireCanonical": true
+            }
+          ],
+          "input_base_units": "49770581",
+          "solver_output_base_units": "32401677296420830",
+          "router_output_base_units": "32401677296420830"
+        }
+      ]
+    }
+  ],
+  "token_symbols": [
+    {
+      "params": [
+        {
+          "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "data": "0x95d89b41"
+        },
+        {
+          "blockHash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+          "requireCanonical": true
+        }
+      ],
+      "symbol": "WETH",
+      "raw_result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000045745544800000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "params": [
+        {
+          "to": "0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2",
+          "data": "0x95d89b41"
+        },
+        {
+          "blockHash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+          "requireCanonical": true
+        }
+      ],
+      "symbol": "MKR",
+      "raw_result": "0x4d4b520000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "params": [
+        {
+          "to": "0xbcda9e0658f4eecf56a0bd099e6dbc0c91f6a8c2",
+          "data": "0x95d89b41"
+        },
+        {
+          "blockHash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+          "requireCanonical": true
+        }
+      ],
+      "symbol": "sil",
+      "raw_result": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000373696c0000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "params": [
+        {
+          "to": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+          "data": "0x95d89b41"
+        },
+        {
+          "blockHash": "0xbfcf56566aec9e8593cb2dd133944973e6dfc2ec5ecf3d0e1332224fcff04447",
+          "requireCanonical": true
+        }
+      ],
+      "symbol": "USDT",
+      "raw_result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000045553445400000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}
