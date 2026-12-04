@@ -39,6 +39,8 @@ python3 -m raven replay "$FIRST" "$SECOND" --start "$WETH" --max-input 100000000
 
 The first command searches for WETH round trips of up to four swaps using at most one WETH. The second reports what changes when the market moves and which route evaluations the index can reuse. The research guide also covers sampled search, lossless shortcuts, top-K queries, and how much verified profit each search order finds within a time budget. [Search methods and benchmark guide](docs/research-cycles.md)
 
+On this catalog, four changes to heavily used pools affected 424 of 736 routes. Four changes to lightly used pools affected 70. For a previously computed full ranking, replay now reuses unaffected quotes. On the recorded change between blocks, keeping 38 quotes saved just three sizing calls, and a fresh pruned scan finished slightly sooner. [Cache experiment, timings and reproduction](results/cache-updates.md)
+
 ## Capture Ethereum reserves and scan
 
 Set `ETH_RPC_URL` in your environment to an Ethereum mainnet HTTP RPC endpoint with batched calls and EIP-1898 support. The endpoint can be Raven's or your own. Capturing pools also requires access to GeckoTerminal. A saved snapshot can be replayed offline.
