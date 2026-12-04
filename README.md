@@ -7,6 +7,8 @@ Imagine six jars offering swaps between different colours of marbles. Each jar c
 
 This project models that question with Ethereum Uniswap V2 and SushiSwap V2 pools. The Rust snapshot tool and Python scanner let you record a market, replay it offline, and compare the best advertised exchange rate with the highest profit verified at a concrete trade size. All chain access is read-only.
 
+[Design choices and alternatives at each stage](docs/design-choices.md) · [4 December live mainnet test, router checks and gas results](results/live-mainnet-2026-12-04/README.md)
+
 ## Try the marble experiment
 
 From this directory, run these commands with Python 3.9 or later. All dependencies are in the standard library.
@@ -27,7 +29,7 @@ The first loop moves the price so much that it can earn at most 42 extra marbles
 
 ## Run the search on recorded Ethereum pools
 
-The project includes two offline snapshots. Each contains the same 300 pools across 254 tokens. The second snapshot was taken 64 Ethereum blocks later. In that interval, 43 pools changed reserves.
+The original benchmark uses two recorded snapshots. Each contains the same 300 pools across 254 tokens. The second snapshot was taken 64 Ethereum blocks later. In that interval, 43 pools changed reserves.
 
 ```sh
 WETH=0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
