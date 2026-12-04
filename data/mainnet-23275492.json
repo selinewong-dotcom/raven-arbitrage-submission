@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "kind": "receipt_reconstruction",
+  "chain_id": 1,
+  "block_number": 23275492,
+  "block_hash": null,
+  "source": "Ethereum mainnet, six Uniswap V2 and SushiSwap V2 WETH pools reconstructed from a historical transaction receipt.",
+  "provenance": {
+    "transaction_hash": "0x3636ae55c403cc8c0d5c90eeab8c43208b32522322586b8a86b72be583890fce",
+    "transaction_index": 0,
+    "transaction_block_number": 23275493,
+    "url": "https://etherscan.io/tx/0x3636ae55c403cc8c0d5c90eeab8c43208b32522322586b8a86b72be583890fce#eventlog",
+    "method": "The first transaction of the next block touched each of these pairs. For each pair, take its first Sync and the immediately following Swap from that transaction. Recover each token's prior integer reserve as Sync.reserve - Swap.amountIn + Swap.amountOut. These were also the end-of-block reserves of block 23275492. All six recovered pairs reproduce the receipt's exact amountOut using the standard V2 formula with a 30 bps fee.",
+    "limitations": "This is a deliberately selected six-pool historical replay. It assumes conventional reserve accounting and these standard non-rebasing assets, with no hidden negative balance changes. Donations counted by the pair as input are already reflected in the event. The parent header hash was not independently obtained. The receipt anchor above identifies the evidence. Pool addresses, token ordering and raw unit scales are retained.",
+    "token_addresses": {
+      "WETH": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "USDT": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "USDC": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "DAI": "0x6b175474e89094c44da98b954eedeac495271d0f"
+    },
+    "swap_abi_order": [
+      "amount0In",
+      "amount1In",
+      "amount0Out",
+      "amount1Out"
+    ],
+    "receipts": [
+      {
+        "pool_id": "0x0d4a11d5eeaac28ec3f61d100daf4d40471f1852",
+        "label": "Uniswap V2 USDT/WETH",
+        "sync_log_index": 64,
+        "swap_log_index": 65,
+        "sync_reserves": [
+          "9032187291391610493461",
+          "38919547134393"
+        ],
+        "swap_amounts": [
+          "10099794486025735109",
+          "0",
+          "0",
+          "43437861736"
+        ]
+      },
+      {
+        "pool_id": "0xb4e16d0168e52d35cacd2c6185b44281ec28c9dc",
+        "label": "Uniswap V2 USDC/WETH",
+        "sync_log_index": 102,
+        "swap_log_index": 103,
+        "sync_reserves": [
+          "14841692489254",
+          "3443758729446068002617"
+        ],
+        "swap_amounts": [
+          "0",
+          "3844418944087314907",
+          "16537188308",
+          "0"
+        ]
+      },
+      {
+        "pool_id": "0xa478c2975ab1ea89e8196811f51a7b7ade33eb11",
+        "label": "Uniswap V2 DAI/WETH",
+        "sync_log_index": 143,
+        "swap_log_index": 144,
+        "sync_reserves": [
+          "7357218975291675682395205",
+          "1707244644752222841294"
+        ],
+        "swap_amounts": [
+          "0",
+          "1964202781221700565",
+          "8448884071380214848877",
+          "0"
+        ]
+      },
+      {
+        "pool_id": "0xc3d03e4f041fd4cd388c549ee2a29a9e5075882f",
+        "label": "SushiSwap DAI/WETH",
+        "sync_log_index": 147,
+        "swap_log_index": 148,
+        "sync_reserves": [
+          "6019160187630009228595701",
+          "1396726505574918777673"
+        ],
+        "swap_amounts": [
+          "0",
+          "1712286964644120323",
+          "7365953552099435530427",
+          "0"
+        ]
+      },
+      {
+        "pool_id": "0x397ff1542f962076d0bfe58ea045ffa2d347aca0",
+        "label": "SushiSwap USDC/WETH",
+        "sync_log_index": 196,
+        "swap_log_index": 197,
+        "sync_reserves": [
+          "1657870330752",
+          "384676634331137901458"
+        ],
+        "swap_amounts": [
+          "0",
+          "542465616358363395",
+          "2334183498",
+          "0"
+        ]
+      },
+      {
+        "pool_id": "0x06da0fd433c1a5d7a4faa01111c044910a184553",
+        "label": "SushiSwap USDT/WETH",
+        "sync_log_index": 200,
+        "swap_log_index": 201,
+        "sync_reserves": [
+          "263363441840107913384",
+          "1134853533028"
+        ],
+        "swap_amounts": [
+          "415787546487522821",
+          "0",
+          "0",
+          "1789110435"
+        ]
+      }
+    ]
+  },
+  "pools": [
+    {
+      "pool_id": "0x0d4a11d5eeaac28ec3f61d100daf4d40471f1852",
+      "token0": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "token1": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "reserve0": "9022087496905584758352",
+      "reserve1": "38962984996129",
+      "fee_bps": 30
+    },
+    {
+      "pool_id": "0xb4e16d0168e52d35cacd2c6185b44281ec28c9dc",
+      "token0": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "token1": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "reserve0": "14858229677562",
+      "reserve1": "3439914310501980687710",
+      "fee_bps": 30
+    },
+    {
+      "pool_id": "0xa478c2975ab1ea89e8196811f51a7b7ade33eb11",
+      "token0": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "token1": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "reserve0": "7365667859363055897244082",
+      "reserve1": "1705280441971001140729",
+      "fee_bps": 30
+    },
+    {
+      "pool_id": "0xc3d03e4f041fd4cd388c549ee2a29a9e5075882f",
+      "token0": "0x6b175474e89094c44da98b954eedeac495271d0f",
+      "token1": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "reserve0": "6026526141182108664126128",
+      "reserve1": "1395014218610274657350",
+      "fee_bps": 30
+    },
+    {
+      "pool_id": "0x397ff1542f962076d0bfe58ea045ffa2d347aca0",
+      "token0": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "token1": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "reserve0": "1660204514250",
+      "reserve1": "384134168714779538063",
+      "fee_bps": 30
+    },
+    {
+      "pool_id": "0x06da0fd433c1a5d7a4faa01111c044910a184553",
+      "token0": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "token1": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "reserve0": "262947654293620390563",
+      "reserve1": "1136642643463",
+      "fee_bps": 30
+    }
+  ]
+}

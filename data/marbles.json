@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic",
+  "source": "Six fictional constant-product pools in indivisible marble units. Two independently planted three-hop routes start in RED.",
+  "pools": [
+    {"pool_id": "shallow-red-blue", "token0": "RED", "token1": "BLUE", "reserve0": 10000, "reserve1": 10000, "fee_bps": 30},
+    {"pool_id": "shallow-blue-green", "token0": "BLUE", "token1": "GREEN", "reserve0": 10000, "reserve1": 10000, "fee_bps": 30},
+    {"pool_id": "shallow-green-red", "token0": "GREEN", "token1": "RED", "reserve0": 10000, "reserve1": 12500, "fee_bps": 30},
+    {"pool_id": "deep-red-gold", "token0": "RED", "token1": "GOLD", "reserve0": 1000000, "reserve1": 1000000, "fee_bps": 30},
+    {"pool_id": "deep-gold-silver", "token0": "GOLD", "token1": "SILVER", "reserve0": 1000000, "reserve1": 1000000, "fee_bps": 30},
+    {"pool_id": "deep-silver-red", "token0": "SILVER", "token1": "RED", "reserve0": 1000000, "reserve1": 1100000, "fee_bps": 30}
+  ]
+}
