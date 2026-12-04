@@ -1,0 +1,26 @@
+{
+  "block": 26553595,
+  "block_hash": "0x4e9bb214754e164b595244675bca9ab7a14fd6716b6c9155c8e95751cbcd1d59",
+  "capture_ms": 9739,
+  "chain_id": 1,
+  "coverage": {
+    "empty": 21,
+    "examined": 2000,
+    "factory_counts": {
+      "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f": 529282,
+      "0xc0aee478e3658e2610c5f7a4a2e1777ce9e4f2ac": 4845
+    },
+    "ranked": 1752,
+    "unpriced": 227,
+    "unreadable": 0
+  },
+  "max_candidates_per_factory": 1000,
+  "missing_decimals": 2,
+  "ranking": "WETH-side depth for WETH pairs, otherwise the smaller side valued via the sample's deepest direct WETH pools",
+  "requested_pools": 300,
+  "rpc_ms": 9728,
+  "rpc_requests": 87,
+  "saved_pools": 300,
+  "tokens": 254,
+  "version": 1
+}

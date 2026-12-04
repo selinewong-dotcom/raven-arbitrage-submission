@@ -1,0 +1,176 @@
+{
+  "block": 26553595,
+  "block_hash": "0x4e9bb214754e164b595244675bca9ab7a14fd6716b6c9155c8e95751cbcd1d59",
+  "pool_count": 300,
+  "scope": "known-pool getReserves on the same RPC endpoint; discovery, file I/O and comparison excluded",
+  "python": [
+    {
+      "seconds": 0.9315443749947008,
+      "requests": 30,
+      "matched_pools": 300
+    },
+    {
+      "seconds": 11.336537957999099,
+      "requests": 30,
+      "matched_pools": 300
+    },
+    {
+      "seconds": 16.32847020799818,
+      "requests": 30,
+      "matched_pools": 300
+    },
+    {
+      "seconds": 16.429198332996748,
+      "requests": 30,
+      "matched_pools": 300
+    },
+    {
+      "seconds": 18.676384874997893,
+      "requests": 30,
+      "matched_pools": 300
+    },
+    {
+      "seconds": 11.28011074999813,
+      "requests": 30,
+      "matched_pools": 300
+    }
+  ],
+  "rust": [
+    {
+      "matched_pools": 300,
+      "requests": 3,
+      "seconds": 0.3449925
+    },
+    {
+      "matched_pools": 300,
+      "requests": 3,
+      "seconds": 0.331524667
+    },
+    {
+      "matched_pools": 300,
+      "requests": 3,
+      "seconds": 0.43532175
+    },
+    {
+      "matched_pools": 300,
+      "requests": 3,
+      "seconds": 0.380903958
+    },
+    {
+      "matched_pools": 300,
+      "requests": 3,
+      "seconds": 0.353741334
+    },
+    {
+      "matched_pools": 300,
+      "requests": 3,
+      "seconds": 0.442761
+    }
+  ],
+  "python_scan_on_rust_data": {
+    "source": "Rust M1 snapshot",
+    "kind": "ethereum_mainnet",
+    "block_number": 26553595,
+    "block_hash": "0x4e9bb214754e164b595244675bca9ab7a14fd6716b6c9155c8e95751cbcd1d59",
+    "pool_count": 300,
+    "start_token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    "max_input": 1000000000000000000,
+    "max_hops": 3,
+    "verified_profitable_route_count": 16,
+    "spot_leader": {
+      "tokens": [
+        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "0x0bc529c00c6401aef6d220be8c6ea1667f6ad93e",
+        "0x010ebea9af6ce644d56c6808ae324ae9476bb11d",
+        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+      ],
+      "pool_ids": [
+        "0x088ee5007c98a9677165d78dd2109ae4a3d04d0c",
+        "0x17708db79926d44cb7adadd7b5b70c6250e86749",
+        "0xe683fbdf4c031023d68b43fcbcf3df0780757774"
+      ],
+      "marginal_rate": "726106957785441285453796103106117346094110127323353902869/721292874098778262336635847353796484237782527456500000000",
+      "amount_in": 1458045938144244,
+      "amount_out": 1462903522667064,
+      "profit_after_pool_fees": 4857584522820,
+      "profit_upper_bound": 4857584522820
+    },
+    "highest_verified_profit_route": {
+      "tokens": [
+        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "0x0bc529c00c6401aef6d220be8c6ea1667f6ad93e",
+        "0x010ebea9af6ce644d56c6808ae324ae9476bb11d",
+        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+      ],
+      "pool_ids": [
+        "0x088ee5007c98a9677165d78dd2109ae4a3d04d0c",
+        "0x17708db79926d44cb7adadd7b5b70c6250e86749",
+        "0xe683fbdf4c031023d68b43fcbcf3df0780757774"
+      ],
+      "marginal_rate": "726106957785441285453796103106117346094110127323353902869/721292874098778262336635847353796484237782527456500000000",
+      "amount_in": 1458045938144244,
+      "amount_out": 1462903522667064,
+      "profit_after_pool_fees": 4857584522820,
+      "profit_upper_bound": 4857584522820
+    },
+    "verified_improvement_over_spot_leader": 0,
+    "global_profit_upper_bound": 4857584522820,
+    "top_verified_routes": [
+      {
+        "tokens": [
+          "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+          "0x0bc529c00c6401aef6d220be8c6ea1667f6ad93e",
+          "0x010ebea9af6ce644d56c6808ae324ae9476bb11d",
+          "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+        ],
+        "pool_ids": [
+          "0x088ee5007c98a9677165d78dd2109ae4a3d04d0c",
+          "0x17708db79926d44cb7adadd7b5b70c6250e86749",
+          "0xe683fbdf4c031023d68b43fcbcf3df0780757774"
+        ],
+        "marginal_rate": "726106957785441285453796103106117346094110127323353902869/721292874098778262336635847353796484237782527456500000000",
+        "amount_in": 1458045938144244,
+        "amount_out": 1462903522667064,
+        "profit_after_pool_fees": 4857584522820,
+        "profit_upper_bound": 4857584522820
+      }
+    ],
+    "profit_units": "raw start-token units, after pool fees and price impact, before gas"
+  },
+  "python_catalog_capture_seconds": 2.741883249997045,
+  "old_capture_exact_pool_matches": 300,
+  "median_seconds": {
+    "python": 13.83250408299864,
+    "rust": 0.367322646
+  },
+  "python_default_capture": {
+    "error": "GeckoTerminal returned HTTP 429",
+    "seconds": 3.4171657920014695
+  },
+  "rust_full_capture": {
+    "block": 26553595,
+    "block_hash": "0x4e9bb214754e164b595244675bca9ab7a14fd6716b6c9155c8e95751cbcd1d59",
+    "capture_ms": 9739,
+    "chain_id": 1,
+    "coverage": {
+      "empty": 21,
+      "examined": 2000,
+      "factory_counts": {
+        "0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f": 529282,
+        "0xc0aee478e3658e2610c5f7a4a2e1777ce9e4f2ac": 4845
+      },
+      "ranked": 1752,
+      "unpriced": 227,
+      "unreadable": 0
+    },
+    "max_candidates_per_factory": 1000,
+    "missing_decimals": 2,
+    "ranking": "WETH-side depth for WETH pairs, otherwise the smaller side valued via the sample's deepest direct WETH pools",
+    "requested_pools": 300,
+    "rpc_ms": 9728,
+    "rpc_requests": 87,
+    "saved_pools": 300,
+    "tokens": 254,
+    "version": 1
+  }
+}
