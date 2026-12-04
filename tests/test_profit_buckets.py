@@ -67,7 +67,8 @@ class ProfitBucketTests(unittest.TestCase):
         self.assertEqual(repaired["bounds_computed"], 2)
         self.assertEqual(repaired["sized_routes"], 0)
         self.assertEqual(len(index.query(2000).opportunities), 2)
-        self.assertEqual(index.last_query_stats["sized_routes"], 4)
+        self.assertEqual(index.last_query_stats["evaluated_routes"], 4)
+        self.assertEqual(index.last_query_stats["sized_routes"], 0)
         self.assertEqual(self.check(index, changed, 2000, 30)["bounds_computed"], 0)
         # A new cap at the same order of magnitude needs independent bounds.
         self.assertEqual(self.check(index, changed, 2001, 30)["bounds_computed"], 6)

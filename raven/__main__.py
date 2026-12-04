@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from .path_index import CycleIndex
+from .path_index import CACHE_POLICIES, CycleIndex
 from .research import INDEXED, METHODS, ResearchSession, search
 from .snapshot import read_snapshot, write_json
 from .solver import compare_rankings
@@ -129,7 +129,7 @@ def indexed_replay(args, *, top_only=False):
                                           args.seed, args.core_size)
             update = {"mode": "initial"}
         else:
-            update = session.update(pools)
+            update = session.update(pools, cache_policy=args.cache_policy)
         if top_only:
             winners = session.top(args.max_input, k=args.k)
             report = {"block_number": snapshot.get("block_number"), "block_hash": snapshot.get("block_hash"),
@@ -158,6 +158,10 @@ def main(argv=None):
     top.add_argument("snapshots", nargs="+", type=Path, help="ordered full snapshots")
     top.add_argument("--k", type=positive, default=1)
     top.add_argument("--core-size", type=positive, help="use a core/shortcut catalog for the index")
+    for cmd in (replay, top):
+        cmd.add_argument("--cache-policy", choices=CACHE_POLICIES, default="auto",
+                         help="when eligible routes change, reuse unaffected quotes (retain), "
+                              "clear all quotes (drop), or let the index decide (auto)")
     deadlines = commands.add_parser("deadlines", help="measure verified profit by elapsed time; outputs JSON")
     deadlines.add_argument("snapshot", type=Path)
     deadlines.add_argument("--budgets-ms", type=float, nargs="+", default=[1, 5, 10, 50])

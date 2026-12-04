@@ -32,12 +32,14 @@ class ResearchSession:
             core = core_size if method in ("prime-index", "pipeline") else None
             self.index = CycleIndex(self.pools, start, max_hops, core_size=core)
 
-    def update(self, pools):
-        """Replace the complete snapshot; each result refers only to the new state."""
+    def update(self, pools, *, cache_policy="auto"):
+        """Replace the snapshot and apply the requested policy to any indexed quotes."""
         pools = tuple(pools)
         if self.index is not None:
-            change = self.index.update(pools)
+            change = self.index.update(pools, cache_policy=cache_policy)
         else:
+            if cache_policy != "auto":
+                raise ValueError("a quote cache policy requires an indexed search method")
             previous = {p.pool_id: p for p in self.pools}
             current = {p.pool_id: p for p in pools}
             if len(current) != len(pools):

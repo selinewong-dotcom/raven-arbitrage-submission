@@ -22,23 +22,85 @@ class CycleIndexTests(unittest.TestCase):
     def check(self, index, pools, cap, hops=3):
         self.assertEqual(index.query(cap), compare_rankings(pools, "S", cap, hops, False))
         stats = index.last_query_stats
-        self.assertEqual(stats["candidate_routes"], stats["cache_hits"] + stats["sized_routes"])
+        self.assertEqual(stats["candidate_routes"], stats["cache_hits"] + stats["evaluated_routes"])
+        self.assertLessEqual(stats["sized_routes"], stats["evaluated_routes"])
         return stats
 
     def test_repeat_query_and_sparse_change(self):
         first = self.index.query(200)
-        self.assertEqual(self.index.last_query_stats["sized_routes"], 4)
+        self.assertEqual(self.index.last_query_stats["evaluated_routes"], 4)
+        self.assertEqual(self.index.last_query_stats["sized_routes"], 2)
         self.assertEqual(len(first.opportunities), 2)
         first.opportunities.clear()
-        self.assertEqual(self.check(self.index, self.pools, 200)["sized_routes"], 0)
+        self.assertEqual(self.check(self.index, self.pools, 200)["evaluated_routes"], 0)
 
         # This flips which orientation of the first triangle can be profitable.
         new = [replace(p, reserve1=700) if p.pool_id == "a1" else p for p in self.pools]
         stats = self.index.update(reversed(new))
         self.assertEqual((stats["mode"], stats["dirty_routes"]), ("selective", 2))
-        self.assertEqual(self.check(self.index, new, 200)["sized_routes"], 2)
+        self.assertEqual(self.check(self.index, new, 200)["evaluated_routes"], 2)
         self.assertEqual(self.index.update(new)["mode"], "unchanged")
-        self.assertEqual(self.check(self.index, new, 200)["sized_routes"], 0)
+        self.assertEqual(self.check(self.index, new, 200)["evaluated_routes"], 0)
+
+    def test_sizing_counter_includes_trades_that_round_to_zero_profit(self):
+        report = self.index.query_candidates(1, self.index.paths)
+        self.assertEqual(report.opportunities, [])
+        self.assertEqual(self.index.last_query_stats["evaluated_routes"], 4)
+        self.assertEqual(self.index.last_query_stats["sized_routes"], 2)
+        stats = self.check(self.index, self.pools, 1)
+        self.assertEqual((stats["cache_hits"], stats["sized_routes"]), (4, 0))
+
+    def test_forced_and_automatic_policies_across_two_input_caps(self):
+        market = self.pools + triangle("e", "E", "F")
+        overrides = (("auto", "selective", 4, "selective", 2),
+                     ("retain", "selective", 4, "selective", 2),
+                     ("drop", "full_invalidation", 0, "full_invalidation", 0))
+        for policy, first_mode, first_hits, second_mode, second_hits in overrides:
+            with self.subTest(policy=policy):
+                index = CycleIndex(market, "S")
+                index.query(200)
+                index.query(201)
+                first = [replace(p, reserve1=700) if p.pool_id == "a1" else p for p in market]
+                change = index.update(first, cache_policy=policy)
+                self.assertEqual((change["mode"], change["dirty_routes"]), (first_mode, 2))
+                self.assertEqual(self.check(index, first, 200)["cache_hits"], first_hits)
+                second = [replace(p, reserve1=700) if p.pool_id in ("c1", "e1") else p
+                          for p in first]
+                change = index.update(second, cache_policy=policy)
+                self.assertEqual((change["mode"], change["dirty_routes"]), (second_mode, 4))
+                self.assertEqual(self.check(index, second, 200)["cache_hits"], second_hits)
+                # The second cap saw all six routes affected across both updates.
+                self.assertEqual(self.check(index, second, 201)["cache_hits"], 0)
+
+    def test_forced_policies_rebuild_on_topology_change_and_ignore_off_route_changes(self):
+        for policy in ("retain", "drop"):
+            with self.subTest(policy=policy):
+                index = CycleIndex(self.pools, "S")
+                index.query(200)
+                extra = Pool("extra", "X", "Y", 10, 20)
+                market = self.pools + [extra]
+                self.assertTrue(index.update(market, cache_policy=policy)["topology_rebuilt"])
+                self.assertEqual(self.check(index, market, 200)["cache_hits"], 0)
+                self.assertEqual(index.update(market, cache_policy=policy)["mode"], "unchanged")
+                market = self.pools + [replace(extra, reserve1=19)]
+                self.assertEqual(index.update(market, cache_policy=policy)["dirty_routes"], 0)
+                self.assertEqual(self.check(index, market, 200)["cache_hits"], 4)
+
+    def test_broad_change_keeps_unaffected_quotes_when_a_complete_ranking_is_warm(self):
+        pools = [pool for i in range(4) for pool in triangle(str(i), f"A{i}", f"B{i}")]
+        changed_ids = {pools[i].pool_id for i in (0, 3, 6)}
+        updated = [replace(pool, fee_bps=75) if pool.pool_id in changed_ids else pool for pool in pools]
+        full = CycleIndex(pools, "S")
+        full.query(200)
+        change = full.update(updated)
+        self.assertEqual((change["mode"], change["dirty_routes"], change["candidate_routes"]),
+                         ("selective", 6, 8))
+        self.assertEqual(self.check(full, updated, 200)["cache_hits"], 2)
+
+        partial = CycleIndex(pools, "S")
+        partial.top(200)
+        self.assertEqual(partial.update(updated)["mode"], "full_invalidation")
+        self.assertEqual(self.check(partial, updated, 200)["cache_hits"], 0)
 
     def test_size_bands_require_exact_caps_and_bound_memory(self):
         for cap, expected_hits in ((32, 0), (33, 0), (32, 4), (34, 0), (33, 0)):
@@ -47,7 +109,31 @@ class CycleIndexTests(unittest.TestCase):
             stats = self.check(self.index, self.pools, cap)
             self.assertLessEqual(stats["size_bands"], 4)
             self.assertLessEqual(stats["cached_caps"], 8)
-        self.assertEqual(self.check(self.index, self.pools, 32)["sized_routes"], 4)
+        self.assertEqual(self.check(self.index, self.pools, 32)["evaluated_routes"], 4)
+
+    def test_off_route_updates_skip_graph_work_until_a_quote_needs_it(self):
+        idle = Pool("idle", "S", "X", 1000, 1000, 0)
+        for change_on_route_first in (False, True):
+            with self.subTest(change_on_route_first=change_on_route_first):
+                index = CycleIndex(self.pools + [idle], "S")
+                for cap in (100, 200):
+                    index.query(cap)
+                book = index._book
+                market = self.pools + [replace(idle, reserve1=9000)]
+                self.assertEqual(index.update(market)["dirty_routes"], 0)
+                self.assertIs(index._book, book)
+                self.assertEqual(index.update(market)["changed_pools"], 0)
+                for cap in (100, 200):
+                    self.assertEqual(self.check(index, market, cap)["cache_hits"], 4)
+                if change_on_route_first:
+                    market = [replace(p, reserve1=700) if p.pool_id == "a1" else p for p in market]
+                    self.assertEqual(index.update(market)["dirty_routes"], 2)
+                    self.assertIsNot(index._book, book)
+                    self.check(index, market, 200)
+                market.append(Pool("closing", "X", "S", 1000, 1000, 0))
+                self.assertTrue(index.update(market)["topology_rebuilt"])
+                self.check(index, market, 200)
+                self.assertIn("idle", index.query(200).sized_winner.pool_ids)
 
     def test_pending_updates_across_caps_and_dense_reset(self):
         self.check(self.index, self.pools, 100)
@@ -57,11 +143,11 @@ class CycleIndexTests(unittest.TestCase):
         self.assertEqual(self.check(self.index, first, 101)["cache_hits"], 2)
         both = [replace(p, reserve0=1234) if p.pool_id == "c2" else p for p in first]
         self.index.update(both)
-        self.assertEqual(self.check(self.index, both, 100)["sized_routes"], 4)
-        self.assertEqual(self.check(self.index, both, 101)["sized_routes"], 2)
+        self.assertEqual(self.check(self.index, both, 100)["evaluated_routes"], 4)
+        self.assertEqual(self.check(self.index, both, 101)["evaluated_routes"], 2)
         dense = [replace(p, fee_bps=70) for p in both]
         self.assertEqual(self.index.update(dense)["mode"], "full_invalidation")
-        self.assertEqual(self.check(self.index, dense, 100)["sized_routes"], 4)
+        self.assertEqual(self.check(self.index, dense, 100)["evaluated_routes"], 4)
 
     def test_topology_mixed_updates_and_dormant_paths(self):
         self.index.query(100)
@@ -71,7 +157,7 @@ class CycleIndexTests(unittest.TestCase):
         self.check(self.index, with_extra, 100)
         disconnected_change = self.pools + [replace(offline, reserve0=809)]
         self.assertEqual(self.index.update(disconnected_change)["dirty_routes"], 0)
-        self.assertEqual(self.check(self.index, disconnected_change, 100)["sized_routes"], 0)
+        self.assertEqual(self.check(self.index, disconnected_change, 100)["evaluated_routes"], 0)
         reassigned = self.pools[:-1] + [replace(self.pools[-1], token0="Y")]
         self.assertTrue(self.index.update(reassigned)["topology_rebuilt"])
         self.check(self.index, reassigned, 100)
@@ -80,6 +166,8 @@ class CycleIndexTests(unittest.TestCase):
 
     def test_bad_update_preserves_cached_state(self):
         self.check(self.index, self.pools, 50)
+        with self.assertRaisesRegex(ValueError, "cache_policy"):
+            self.index.update([], cache_policy="guess")
         for bad in (self.pools + [self.pools[0]], [None]):
             with self.assertRaises(ValueError):
                 self.index.update(bad)
@@ -93,7 +181,7 @@ class CycleIndexTests(unittest.TestCase):
         part = [route for route in self.index.paths if "a0" in route]
         first = self.index.query_candidates(300, part + part)
         self.assertEqual(first, compare_rankings(self.pools[:3], "S", 300))
-        self.assertEqual(self.index.last_query_stats["sized_routes"], 2)
+        self.assertEqual(self.index.last_query_stats["evaluated_routes"], 2)
         self.assertEqual(self.index.last_query_stats["candidate_routes"], 2)
         self.assertEqual(self.check(self.index, self.pools, 300)["cache_hits"], 2)
         self.index.query_candidates(300, part)
@@ -101,8 +189,8 @@ class CycleIndexTests(unittest.TestCase):
         new = [replace(p, reserve0=2010) if p.pool_id == "a1" else p for p in self.pools]
         self.index.update(new)
         self.index.query_candidates(300, part[:1])
-        self.assertEqual(self.index.last_query_stats["sized_routes"], 1)
-        self.assertEqual(self.check(self.index, new, 300)["sized_routes"], 1)
+        self.assertEqual(self.index.last_query_stats["evaluated_routes"], 1)
+        self.assertEqual(self.check(self.index, new, 300)["evaluated_routes"], 1)
         self.assertEqual(self.index.query_candidates(300, []), compare_rankings([], "S", 300))
         with self.assertRaisesRegex(ValueError, "unknown route"):
             self.index.query_candidates(1001, part + [("nine", "ten")])

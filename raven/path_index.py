@@ -18,6 +18,7 @@ from .solver import Opportunity, Pool, RankingComparison
 _SIZE_BANDS = 4
 _CAPS_PER_BAND = 2
 _Route = Tuple[str, ...]
+CACHE_POLICIES = ("auto", "retain", "drop")
 
 
 @dataclass
@@ -81,8 +82,17 @@ class CycleIndex:
         """Structural cycles as immutable directed sequences of pool IDs."""
         return self._paths
 
-    def update(self, pools):
-        """Apply a complete replacement snapshot. Quote work waits for a query."""
+    def update(self, pools, *, cache_policy="auto"):
+        """Replace a snapshot and invalidate quotes affected by the change.
+
+        For reserve or fee changes touching eligible routes, retain preserves
+        unaffected quotes and drop clears every cap. Auto keeps a warm full
+        ranking's unaffected quotes until every route is dirty. Without a
+        current full ranking it clears at two-thirds route coverage.
+        All policies rebuild on topology changes.
+        """
+        if cache_policy not in CACHE_POLICIES:
+            raise ValueError("cache_policy must be auto, retain or drop")
         rows = _snapshot(pools)
         changed = rows.keys() ^ self._rows.keys()
         topology_changed = bool(changed)
@@ -97,13 +107,19 @@ class CycleIndex:
             self._install_topology(rows)
             mode, dirty_count = "topology_rebuild", len(self._paths)
         elif changed:
-            book = RouteBook(rows.values(), self.start)
             dirty = {path for key in changed for path in self._by_pool.get(key, ())}
-            self._book, self._rows = book, rows
+            # A quote only uses pools on an indexed route. Off-route updates
+            # still advance the snapshot used for subsequent change detection.
+            if dirty:
+                self._book = RouteBook(rows.values(), self.start)
+            self._rows = rows
             dirty_count = len(dirty)
-            # Above two-thirds coverage, dropping caps is cheaper in bookkeeping.
-            # Below it, preserve unaffected quotes, even across unqueried blocks.
-            if dirty_count and 3 * dirty_count >= 2 * len(self._paths):
+            drop_quotes = cache_policy == "drop"
+            if cache_policy == "auto" and 3 * dirty_count >= 2 * len(self._paths):
+                drop_quotes = dirty_count == len(self._paths) or not any(
+                    state.ranking is not None for band in self._bands.values() for state in band.values()
+                )
+            if dirty_count and drop_quotes:
                 self._bands.clear()
                 mode = "full_invalidation"
             else:
@@ -146,16 +162,20 @@ class CycleIndex:
 
     def _refresh(self, paths, state, cap):
         evaluated = 0
+        sized = 0
         for path in paths:
             if path not in state.quotes:
-                state.quotes[path] = self._book.evaluate(path, cap)
+                quote = self._book.evaluate(path, cap)
+                state.quotes[path] = quote
                 evaluated += 1
-        return evaluated
+                # None means the marginal-rate screen rejected the path before sizing.
+                sized += quote is not None
+        return evaluated, sized
 
-    def _stats(self, selected, evaluated):
+    def _stats(self, selected, evaluated, sized):
         self.last_query_stats = {
             "indexed_routes": len(self._paths),
-            "candidate_routes": selected, "sized_routes": evaluated,
+            "candidate_routes": selected, "evaluated_routes": evaluated, "sized_routes": sized,
             "cache_hits": selected - evaluated,
             "size_bands": len(self._bands),
             "cached_caps": sum(len(band) for band in self._bands.values()),
@@ -164,13 +184,13 @@ class CycleIndex:
     def query(self, max_input):
         """Match compare_rankings at this exact input cap, including its bounds."""
         state = self._cap_state(max_input)
-        evaluated = 0
+        evaluated = sized = 0
         if state.ranking is None:
             paths = self._paths if state.dirty is None else state.dirty
-            evaluated = self._refresh(paths, state, max_input)
+            evaluated, sized = self._refresh(paths, state, max_input)
             state.ranking = classify(op for op in state.quotes.values() if op is not None)
             state.dirty = set()
-        self._stats(len(self._paths), evaluated)
+        self._stats(len(self._paths), evaluated, sized)
         # RankingComparison exposes a mutable list. Callers may safely edit it.
         return replace(state.ranking, opportunities=list(state.ranking.opportunities))
 
@@ -181,10 +201,10 @@ class CycleIndex:
             if path not in self._path_set:
                 raise ValueError(f"unknown route in cycle index: {path!r}")
         state = self._cap_state(max_input)
-        evaluated = self._refresh(selected, state, max_input)
+        evaluated, sized = self._refresh(selected, state, max_input)
         if state.dirty is not None:
             state.dirty.difference_update(selected)
-        self._stats(len(selected), evaluated)
+        self._stats(len(selected), evaluated, sized)
         return classify(state.quotes[path] for path in selected if state.quotes[path] is not None)
 
     def top(self, max_input, k=1):

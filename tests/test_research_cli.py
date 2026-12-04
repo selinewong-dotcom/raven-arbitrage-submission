@@ -80,6 +80,18 @@ class ResearchCLI(unittest.TestCase):
                     self.assertGreater(refreshed["search"]["cache_hits"], 0)
                     self.assertEqual(refreshed["highest_verified_profit_route"]["profit_after_pool_fees"], 42)
 
+    def test_explicit_cache_policies_keep_the_same_winner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inputs = (MARBLES, self.changed_snapshot(tmp))
+            for command in ("replay", "top"):
+                with self.subTest(command=command):
+                    retained = self.cli(command, *inputs, *SCAN_ARGS, "--cache-policy", "retain")[1]
+                    dropped = self.cli(command, *inputs, *SCAN_ARGS, "--cache-policy", "drop")[1]
+                    self.assertEqual(retained["update"]["mode"], "selective")
+                    self.assertEqual(dropped["update"]["mode"], "full_invalidation")
+                    self.assertEqual(retained["top_verified_routes"], dropped["top_verified_routes"])
+                    self.assertEqual(retained["top_verified_routes"][0]["profit_after_pool_fees"], 42)
+
     def test_lazy_top_k_matches_full_ranking_before_and_after_update(self):
         with tempfile.TemporaryDirectory() as tmp:
             inputs = (MARBLES, self.changed_snapshot(tmp))
