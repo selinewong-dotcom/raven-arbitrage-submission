@@ -15,6 +15,7 @@ sol! {
     function aggregate3(Call3[] calls) returns (Reply[]);
     function allPairsLength() returns (uint256);
     function allPairs(uint256 index) returns (address);
+    function getPair(address tokenA, address tokenB) returns (address);
     function token0() returns (address);
     function token1() returns (address);
     function getReserves() returns (uint112 r0, uint112 r1, uint32 timestamp);
