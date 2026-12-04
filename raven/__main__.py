@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -145,7 +144,8 @@ def indexed_replay(args, *, top_only=False):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Replay, compare and benchmark multi-hop V2 arbitrage routes.")
+    parser = argparse.ArgumentParser(description="Replay, compare and benchmark multi-hop V2 arbitrage routes.",
+                                     epilog="Capture live pool reserves with raven-snapshot snapshot (Rust).")
     commands = parser.add_subparsers(dest="command", required=True)
     demo = commands.add_parser("demo", help="run the six-pool marble example")
     runner = commands.add_parser("scan", help="scan a synthetic or Ethereum mainnet snapshot")
@@ -179,17 +179,6 @@ def main(argv=None):
         cmd.add_argument("--rounds", type=positive, default=16, help="number of seeded colourings")
         cmd.add_argument("--seed", type=int, default=2026)
         cmd.add_argument("--core-size", type=positive, default=8, help="maximum number of core tokens")
-    capture = commands.add_parser("capture", help="read mainnet V2 reserves via ETH_RPC_URL")
-    capture.add_argument("--output", type=Path, required=True)
-    capture.add_argument("--limit", type=positive, default=300)
-    capture.add_argument("--block", type=positive, help="optional historical block; needs an archival endpoint")
-    capture.add_argument("--workers", type=int, choices=range(1, 17), default=4,
-                         help="maximum simultaneous RPC batches (default 4)")
-    capture.add_argument("--start", help="keep candidates on round trips from this token")
-    capture.add_argument("--max-hops", type=int, choices=(2, 3, 4),
-                         help="hop limit for --start (default 3)")
-    capture.add_argument("--catalog", type=Path, action="append", default=[],
-                         help="reuse pool identities from a live capture; repeat to combine catalogs")
     bench = commands.add_parser("benchmark", help="time both solvers on reproducible synthetic graphs")
     bench.add_argument("--sizes", type=positive, nargs="+", default=[100, 300, 1000])
     bench.add_argument("--repeats", type=positive, default=3)
@@ -216,18 +205,6 @@ def main(argv=None):
             results = {name: time_search(pools, start, args.max_input, args.max_hops,
                                          order=name, budgets_ms=args.budgets_ms) for name in ORDERS}
             print(json.dumps({"block": snapshot.get("block_number"), "orders": results}, indent=2))
-        elif args.command == "capture":
-            from .capture import capture
-
-            rpc = os.environ.get("ETH_RPC_URL")
-            if not rpc:
-                raise ValueError("set ETH_RPC_URL to an Ethereum mainnet read-only RPC endpoint")
-            if args.max_hops is not None and args.start is None:
-                raise ValueError("capture --max-hops requires --start")
-            snapshot = capture(rpc, limit=args.limit, block_number=args.block, workers=args.workers,
-                               start=args.start, max_hops=args.max_hops or 3, catalogs=args.catalog)
-            write_json(args.output, snapshot)
-            print(f"Saved {len(snapshot['pools'])} pools at block {snapshot['block_number']} to {args.output}")
         else:
             from .bench import run_benchmarks
 

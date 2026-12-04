@@ -1,6 +1,6 @@
 # Rust and Python reserve capture
 
-At Ethereum block 26,553,595, the existing Python catalog capture reproduced the Rust snapshot for all 300 pools. Python independently confirmed each pool through its factory and fetched both reserves at the same block hash. Token addresses came from the shared catalog.
+At Ethereum block 26,553,595, the former Python catalog capture reproduced the Rust snapshot for all 300 pools. Python independently confirmed each pool through its factory and fetched both reserves at the same block hash. Token addresses came from the shared catalog.
 
 ![Six reserve-refresh measurements for Rust and Python](capture-latency.png)
 
@@ -17,4 +17,4 @@ The benchmark refreshed an identical list of 300 pools at the same canonical has
 
 **Arbitrage.** On Rust's snapshot, both modes of the original Python solver returned the same report. With up to three hops and a 1 WETH input cap, it found 16 positive modeled routes. The best gross gain was 0.00000485758452282 WETH and equalled the solver's upper bound. Gas and execution are outside this calculation. Rust M1 implements capture only.
 
-**Reproduction.** Build with `cargo build --locked --release --example compare_capture --bin raven-snapshot`. With `RPC_URL` set, run `python3 -m benchmarks.compare_capture --fresh --native-discovery` and `python3 -m benchmarks.plot_capture`. To replay the same comparison on an archive endpoint, set `RAVEN_SNAPSHOT=data/snapshot_26553595.bin` and omit `--fresh`. [Raw observations](capture-comparison.json) · [Frozen snapshot](../data/snapshot_26553595.bin)
+**Reproduction.** The original two-reader harness is preserved at commit `8003da7`. To rerun it, use that revision with an archive endpoint. On the current branch, run `python3 -m benchmarks.plot_capture` to redraw the figure from the saved measurements. [Original harness](https://github.com/selinewong-dotcom/raven-arbitrage-submission/blob/8003da7/benchmarks/compare_capture.py) · [Raw observations](capture-comparison.json) · [Frozen snapshot](../data/snapshot_26553595.bin)

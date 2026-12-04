@@ -1,4 +1,4 @@
-"""Plot the live reserve-refresh samples saved by compare_capture."""
+"""Plot the recorded comparison between Rust and the former Python reserve reader."""
 import json
 from pathlib import Path
 from statistics import median

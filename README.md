@@ -43,33 +43,27 @@ On this catalog, four changes to heavily used pools affected 424 of 736 routes. 
 
 ## Capture Ethereum reserves and scan
 
-Set `ETH_RPC_URL` in your environment to an Ethereum mainnet HTTP RPC endpoint with batched calls and EIP-1898 support. The endpoint can be Raven's or your own. Capturing pools also requires access to GeckoTerminal. A saved snapshot can be replayed offline.
+The Rust CLI discovers pools on Ethereum and records their reserves. The Python solver consumes its portable JSON export. To run the complete offline path on a saved Rust snapshot:
 
 ```sh
-python3 -m raven capture --limit 300 --output data/mainnet.json
-python3 -m raven scan data/mainnet.json \
-  --start 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 \
-  --max-input 1000000000000000000 --max-hops 3 --json
+cargo build --release --locked
+market_dir=$(mktemp -d)
+WETH=0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+target/release/raven-snapshot export data/snapshot_26553595.bin > "$market_dir/pools.json"
+python3 -m raven scan "$market_dir/pools.json" --start "$WETH" --max-input 1000000000000000000 --max-hops 4 --json
 ```
 
-The example starts and ends in WETH, with a maximum input of one WETH expressed in wei. Each hop uses the receiving token's smallest unit. Raw profits are comparable only within the same starting token. Use `--max-hops 4` to include four-swap loops and `--reference` to run the unpruned search.
-
-Discovery considers up to ten public pages per exchange, sorted by 24-hour volume. It ranks the resulting candidates by indexed USD liquidity and returns up to the requested number of unique, nonempty pairs after verifying each address against its factory. This is a sample of liquid, active pools. The index can change during pagination. The saved reserves, however, all refer to one block. By default capture uses the finalized block, sends its hash with each contract call, and verifies the header again before saving. An explicit `--block` needs a provider with the relevant historical state. Historical captures still discover candidates using today's index.
-
-### Focus an Ethereum capture
-
-For a WETH scan, pass the same start token and hop limit to capture and scan. Capture filters the discovered token pairs before requesting their reserves.
+To capture a new market, set `RPC_URL` to an Ethereum mainnet HTTP endpoint with canonical block-hash support. This example uses an explicit historical block so the output name is predictable and requires an endpoint with access to that block. Omit `--block` to use the latest finalized block. The CLI prints the binary snapshot path.
 
 ```sh
-python3 -m raven capture --start 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 \
-  --max-hops 3 --workers 4 --limit 400 --output data/weth.json
+target/release/raven-snapshot snapshot --block 26553595 --pools 300 --output "$market_dir"
+target/release/raven-snapshot export "$market_dir/snapshot_26553595.bin" > "$market_dir/live-pools.json"
+python3 -m raven scan "$market_dir/live-pools.json" --start "$WETH" --max-input 1000000000000000000 --max-hops 4
 ```
 
-The filter keeps every candidate that could occur on a simple round trip within the hop limit, including two different pools trading the same pair. It takes linear time in the number of candidates for the supported two to four hops. The index may omit pools, the requested pool limit can truncate eligible candidates, and verification can exclude empty or invalid pools. The snapshot records the focus, exclusions and number of candidates left unexamined. A focused capture with no eligible pools saves an empty snapshot of that block.
+Default discovery reads up to 1,000 pair indices from each configured V2 factory, ranks priceable pools by estimated WETH liquidity and retains up to the requested pool count. Use `--per-factory` to change the sampling budget or `--all-pairs` to enumerate the full factories. Multicall reads use the selected block hash. The tool checks the block header again before saving.
 
-GeckoTerminal discovery covers at most 400 candidates across these two exchanges. To refresh a larger known universe, supply earlier live capture files with repeated `--catalog` arguments. Raven merges pool identities in file order, deduplicates addresses, and checks the factories and reserves again at the new block. Set `--limit` to the desired number of pools. RPC reads use up to four concurrent batches by default, each covering at most ten pools. Set `--workers 1` for serial reads. Capture processes one block per invocation.
-
-For historical experiments, pick the block interval before examining profits and retain zero-profit observations. Selecting only winning blocks inflates the measured opportunity rate. A pool's unusual price can be exactly what creates an opportunity. The filter uses connectivity and the scanner uses fee-adjusted return bounds.
+To restrict reserve reads to possible round trips, add `--start "$WETH" --max-hops 4` to the snapshot command. The filter looks for eligible two- to four-swap cycles in the candidate graph and keeps parallel pools distinct. The pool limit and liquidity ranking can still restrict the final market. For repeated snapshots of a fixed pool set, supply `--catalog data/replay/catalog_26553531.json`. Catalogs can be repeated, and their pool identities are verified at the new block before fresh reserves are accepted.
 
 ## Replay a real transaction offline
 
@@ -81,7 +75,7 @@ python3 -m raven scan data/mainnet-23275492.json \
 
 The fixture covers six WETH pools paired with USDC, USDT and DAI on two exchanges. Each pool emitted a reserve update and a swap in the first transaction of block 23,275,493. Subtracting the actual input and adding back the output reconstructs the reserves immediately before that transaction. The fixture records the transaction hash, log indices, decoded amounts and token order. All six swap replays reproduce the recorded outputs to the smallest token unit. The parent block hash was unavailable, so the fixture identifies its source by transaction receipt. [Historical Ethereum receipt](https://etherscan.io/tx/0x3636ae55c403cc8c0d5c90eeab8c43208b32522322586b8a86b72be583890fce#eventlog)
 
-The solver finds zero profitable WETH loops in these six pools after fees. This small sample was selected for its auditable swaps. The larger 300-pool examples above were captured with the Rust factory reader. The Python reader also refreshed and verified the same 300 catalog entries at block 26,553,595. Coverage and timing depend on the discovery source and RPC provider. [Capture comparison](results/rust-vs-python.md)
+The solver finds zero profitable WETH loops in these six pools after fees. This small sample was selected for its auditable swaps. The larger 300-pool examples above were captured with the Rust factory reader. The retired Python reader independently verified the same 300 catalog entries at block 26,553,595. The historical comparison records both readers’ timings on that provider. [Capture comparison](results/rust-vs-python.md)
 
 ## How the solver works
 
@@ -111,4 +105,4 @@ Recorded on arm64 macOS, Python 3.11.16, seed 2026, 31 timed solves per algorith
 
 ## Data sources
 
-Discovery uses GeckoTerminal's Ethereum pool index. Factory identity and reserves come from Ethereum contract reads. [GeckoTerminal API](https://api.geckoterminal.com/docs/index.html) · [Uniswap V2 core contracts](https://github.com/Uniswap/v2-core/tree/master/contracts) · [Sushi V2 contracts](https://github.com/sushiswap/v2-core/tree/master/contracts) · [EIP-1898](https://eips.ethereum.org/EIPS/eip-1898)
+Discovery reads pair identities from the configured Ethereum factories. Pool reserves come from the pair contracts at the same block hash. [Uniswap V2 core contracts](https://github.com/Uniswap/v2-core/tree/master/contracts) · [Sushi V2 contracts](https://github.com/sushiswap/v2-core/tree/master/contracts) · [EIP-1898](https://eips.ethereum.org/EIPS/eip-1898)

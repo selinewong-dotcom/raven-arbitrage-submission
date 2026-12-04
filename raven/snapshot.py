@@ -19,7 +19,11 @@ def raw_integer(value, label):
 
 def read_snapshot(path):
     with Path(path).open(encoding="utf-8") as stream:
-        snapshot = json.load(stream)
+        return parse_snapshot(json.load(stream))
+
+
+def parse_snapshot(snapshot):
+    """Validate the portable JSON format from a saved file or the Rust exporter."""
     if not isinstance(snapshot, dict) or type(snapshot.get("schema_version")) is not int or snapshot["schema_version"] != 1:
         raise ValueError("expected a version 1 pool snapshot")
     if not isinstance(snapshot.get("source"), str) or not snapshot["source"].strip():

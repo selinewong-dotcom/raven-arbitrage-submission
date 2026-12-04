@@ -17,7 +17,7 @@ from raven.bench import MAX_INPUT, START_TOKEN, make_workload
 from raven.deadlines import time_search
 from raven.path_index import CycleIndex
 from raven.research import ResearchSession, search
-from raven.snapshot import read_snapshot, write_json
+from raven.snapshot import parse_snapshot, read_snapshot, write_json
 from raven.solver import Pool
 
 
@@ -38,22 +38,18 @@ class Workload:
 
 
 def real_workload(block, catalog_dir):
-    """Prefer a verified portable export; otherwise invoke the offline Rust adapter."""
+    """Load the portable catalog, or export its binary snapshot using the Rust CLI."""
     source = ROOT / "data" / f"snapshot_{block}"
     summary = json.loads(source.with_suffix(".json").read_text())
     export = catalog_dir / f"catalog_{block}.json"
     if export.is_file():
         data, pools = read_snapshot(export)
     else:
-        adapter = ROOT / "target/release/examples" / ("compare_capture.exe" if os.name == "nt" else "compare_capture")
-        if not adapter.is_file():
-            raise ValueError("Missing catalog export. Build the offline adapter with "
-                             "cargo build --locked --release --example compare_capture")
-        raw = subprocess.check_output([str(adapter), "catalog"], cwd=ROOT,
-                                      env={**os.environ, "RAVEN_SNAPSHOT": str(source.with_suffix(".bin"))})
-        data = json.loads(raw)
-        pools = [Pool(r["pool_id"].lower(), r["token0"].lower(), r["token1"].lower(),
-                      int(r["reserve0"]), int(r["reserve1"]), r["fee_bps"]) for r in data["pools"]]
+        binary = ROOT / "target/release" / ("raven-snapshot.exe" if os.name == "nt" else "raven-snapshot")
+        if not binary.is_file():
+            raise ValueError("Missing catalog export. Build the Rust exporter with cargo build --locked --release")
+        raw = subprocess.check_output([str(binary), "export", str(source.with_suffix(".bin"))])
+        data, pools = parse_snapshot(json.loads(raw))
     if (data["block_number"], data["block_hash"], len(pools)) != (block, summary["block_hash"], summary["saved_pools"]):
         raise ValueError(f"Catalog does not agree with saved metadata at block {block}")
     return Workload(f"mainnet-{block}", pools, WETH, 10**18, data["block_hash"])
