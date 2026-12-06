@@ -1,6 +1,6 @@
 # raven: finding and sizing multi-hop arbitrage
 
-this write-up explains how raven finds weth round trips across 300 uniswap v2 + sushiswap pools, sizes each trade exactly + checks whether any of it survives gas.
+this write-up explains how raven finds weth round trips across 300 uniswap v2 + sushiswap pools, sizes trades with a bounded integer search + checks whether any of it survives gas.
 
 - [approach](#approach) = how the problem was thought about
 - [optimisation problems](#optimisation-problems) = the 11 smaller problems it breaks into
@@ -8,7 +8,7 @@ this write-up explains how raven finds weth round trips across 300 uniswap v2 + 
 - [assumptions](#assumptions) = which pools, why 300 + what that misses
 - [the default solver](#the-default-solver) = capture, graph + search
 - [why pruning is safe](#why-pruning-is-safe) = skipping routes without losing profitable ones
-- [integer sizing](#integer-sizing-and-the-remaining-uncertainty) = finding the best trade size exactly
+- [integer sizing](#integer-sizing-and-the-remaining-uncertainty) = trade sizing and remaining uncertainty
 - [benchmarks](#benchmarks) = speed + how it scales
 - [results](#results) = the 1,752-pool experiment + the suspect 40x route
 - [what repeated snapshots can reuse](#what-repeated-snapshots-can-reuse) = caching between blocks
@@ -18,13 +18,10 @@ this write-up explains how raven finds weth round trips across 300 uniswap v2 + 
 ## approach
 
 <!-- verbatim:start -->
-i realised that the way ai solves hard problems that we couldnt solve is by finding connections between very unrelated fields of study, because it can read an unimaginable amount of papers that humans cannot. we just arent able to read that amount of papers in our lifetime, but the answer is actually there already. when solving this i tried to apply that concept.
-
-+ the realisation that this is a temporal graph problem since the prices keep changing = the edges are time based, so routes can only be reused if none of their pools changed + using a cache to avoid recalculation.
-
-then i approached everything by breaking it down into smaller optimisation problems that we can just optimise and find a good approach for each. for this i used ai to read as many research papers as possible to find if other areas have breakthroughs that can be applied.
-
-throughout the entire process i kept iterating benchmarking + measuring performance to understand which direction to take.
+how i realised that the way ai approaches hard problems that we couldnt solve is because that it finds connections between very unrelated fields of study, and by reading an unimaginable amount of papers that humans cannot do hence why we arent able to solve the thing because we just arent able to read that amount of papers in our lifetime even but the answer is actually there already. when solving this i tried to apply that concept
++the realisation that this is a temporal graph problem since the prices keep changing = the fact that edges are time based means routes can or cannot be reused if 100% change + understanding the use of cache to avoid recalculation.
+then when approaching everything breaking everything down into smaller optimisation problems that we can just optimise and find a good approach for each. this one i tried to find online for connections using ai to read as many research papers as posssible to find if they have breakthroughs in different areas that can be applied.
+throughout the entire process iterate benchmarking + measuring performance to understand which direction to take
 <!-- verbatim:end -->
 
 ## optimisation problems

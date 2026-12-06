@@ -3,7 +3,15 @@ Seline Wongso
 
 scan saved ethereum pool reserves for profitable round trips. [algorithm and benchmark results](WRITEUP.md)
 
-## capture ethereum reserves and scan
+## scan a saved snapshot
+
+no rust build needed; run from the repository root with python 3.9 or later.
+
+```sh
+python3 -m raven scan data/replay/catalog_26553595.json --start 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 --max-input 1000000000000000000 --max-hops 4
+```
+
+### export a binary snapshot with rust
 
 ```sh
 cargo build --release --locked
