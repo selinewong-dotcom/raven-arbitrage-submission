@@ -1,22 +1,36 @@
 Seline Wongso
 <selinewongso@gmail.com>
 
-scan saved ethereum pool reserves for profitable round trips. [algorithm and benchmark results](WRITEUP.md)
+scan ethereum pool reserves for profitable multi-hop round trips, size each trade exactly + check whether it survives gas.
 
-## scan a saved snapshot
+main finding: ranking routes by sized profit picked a route earning 2.21x the profit of the best-rate route, but no route covered gas under the assumed gas model. full details in the [write-up](WRITEUP.md), see [mainnet finding](WRITEUP.md#mainnet-finding), [benchmarks](WRITEUP.md#benchmarks) + [limitations](WRITEUP.md#limitations-and-next-steps). ai usage is in [AI_USAGE.md](AI_USAGE.md).
 
-no rust build needed; run from the repository root with python 3.9 or later.
+## scan a saved snapshot (python only, no setup)
 
 ```sh
 python3 -m raven scan data/replay/catalog_26553595.json --start 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 --max-input 1000000000000000000 --max-hops 4
 ```
 
-### export a binary snapshot with rust
+## capture fresh reserves (needs rust + RPC_URL)
 
 ```sh
 cargo build --release --locked
-market_dir=$(mktemp -d)
-WETH=0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
-target/release/raven-snapshot export data/snapshot_26553595.bin > "$market_dir/pools.json"
-python3 -m raven scan "$market_dir/pools.json" --start "$WETH" --max-input 1000000000000000000 --max-hops 4 --json
+RPC_URL=<your mainnet endpoint> target/release/raven-snapshot snapshot --pools 300
 ```
+
+## run the tests
+
+python 3.9+, standard library only.
+
+```sh
+python3 -m unittest discover -s tests -v
+cargo test --locked
+```
+
+## repo map
+
+- `src/` = rust capture, pinned to one block hash
+- `raven/` = python solver: search, pruning, exact sizing, caching
+- `tests/` = one test file per module
+- `benchmarks/` = scripts that produce everything in `results/`
+- `data/` = saved snapshots so it all runs offline
