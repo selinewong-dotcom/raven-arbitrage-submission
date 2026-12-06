@@ -13,6 +13,16 @@ the scan covered the same 300 pools at blocks 26,559,139 and 26,559,140, with a 
 
 the gas model assumes 60,000 gas plus 85,000 per swap, the observed base fee and a 1 gwei tip. even the cheapest two-swap route would have cost more than the gross-profit ceiling, valuing weth and eth at 1:1. no route covered gas under those assumptions. no transaction was submitted. [gas model](benchmarks/compare_sizing.py) · [base fees](results/live-mainnet-2026-12-04/headers.json)
 
+## assumptions
+
+<!-- added: pool-count -->
+- block: [26,573,667](results/pool-count/1752/snapshot_26573667.json).
+- uniswap v2: [529,364 registered pairs; first 1,000 indices; 0.189% covered](results/pool-count/REPORT.md).
+- sushiswap v2: [4,845 registered pairs; first 1,000 indices; 20.64% covered](results/pool-count/REPORT.md).
+- discovery: [2,000 examined; 21 empty; 227 unpriceable; 1,752 priceable](results/pool-count/1752/snapshot_26573667.json).
+- retention: [300 kept / 1,752 priceable = deepest 17.1%, rounded](results/pool-count/REPORT.md).
+- sampling: [first 1,000 factory indices per exchange; not random or liquidity-based sampling; depth ranking only after discovery](results/pool-count/REPORT.md).
+
 ## the default solver
 
 rust reads reserves from uniswap v2 and sushiswap v2 at one block hash so every swap uses balances that existed together. by default the collector examines the first 1,000 factory entries per exchange and retains up to 300 pools ranked by estimated weth depth. python searches the saved snapshot offline. [capture summary](results/live-mainnet-2026-12-04/snapshot_26559139.json)
@@ -51,7 +61,22 @@ the sizing study generated 900 synthetic rings across five seeds, with 300 each 
 
 both misses occurred on four-hop rings. golden-section search was about five times faster. the extra sizing work recovered another 1.66 percentage points of aggregate optimal profit on this synthetic workload. all three timings are for local python implementations. [comparison harness](benchmarks/sizing_study.py) · [baseline timings](results/sizing-reference.json) · [golden-section reference](https://github.com/flashbots/simple-cyclic-arb/blob/main/src/arb.rs)
 
-## performance as the market grows
+## benchmarks
+
+<!-- added: pool-count -->
+| claim tested | workload | metrics | what it does not show |
+| --- | --- | --- | --- |
+| retained-pool cutoff: coverage versus scan cost | [300 versus 1,752 pools; block 26,573,667; up to 4 hops; 1 weth cap](results/pool-count/REPORT.md) | [eligible routes, gross-positive quotes, scan times, depth cutoff](results/pool-count/REPORT.md) | [execution validity, whole-factory coverage, sustained performance, optimal cutoff](results/pool-count/REPORT.md) |
+
+| metric | [300 pools](results/pool-count/300/scan.json) | [1,752 pools](results/pool-count/1752/scan.json) |
+| --- | ---: | ---: |
+| eligible routes | [736](results/pool-count/measurement.json) | [31,346](results/pool-count/measurement.json) |
+| gross-positive routes | [31](results/pool-count/300/scan.json) | [8,028](results/pool-count/1752/scan.json) |
+| median scan time, ms | [10.575](results/pool-count/measurement.json) | [2,527.956792](results/pool-count/measurement.json) |
+| scan time range, ms | [10.306875–12.846667](results/pool-count/measurement.json) | [2,503.005458–2,579.328917](results/pool-count/measurement.json) |
+| last-kept estimated pool depth, weth | [0.229052541604129883](results/pool-count/REPORT.md) | [0](results/pool-count/REPORT.md) |
+
+### performance as the market grows
 
 the scaling experiment uses nested synthetic graphs: a starting-token hub, neighbouring token pairs, occasional parallel pools and one planted discrepancy. larger workloads extend the smaller ones for the same seed. each method has a warm-up, timed order alternates, and every returned opportunity is checked against the reference outside the timer. measured work includes graph construction, search, sizing and sorting; pool generation, rpc and disk access are excluded.
 
@@ -66,9 +91,18 @@ the saved run uses three hops, seed 2026 and 31 timed solves per method and size
 
 a separate three-hop study across five seeds and 11 timed solves per seed illustrates the density effect. pruning reduced median time from 2.39 to 1.82 ms on a sparse 1,000-pool graph, but from 111.28 to 101.30 ms on a dense 1,035-pool graph. similar pool counts can therefore produce very different costs. these measurements use a different sampling protocol from the table and should not be combined into one series. [workloads and timing code](benchmarks/compare_sizing.py) · [saved throughput results](results/comparison.json)
 
-a separate four-hop scan at block 26,573,667 tested the catalog limit on real reserves. expanding from 300 to all 1,752 priceable pools in the same discovery sample took the median scan from 10.58 ms to 2.53 s. the larger catalog’s winning modeled route used a pool ranked 775th by depth. this measures the coverage cost of the cutoff at one block. these winners were not checked against routers. [pool-count measurements and reproduction](results/pool-count/REPORT.md)
+## results
 
-at that block, 1,000 entries covered 0.189% of uniswap v2's registered pairs and 20.640% of sushiswap v2's. these are the first factory indices, not random samples or shares of liquidity. the 2,000 examined entries yielded 1,752 priceable pools after excluding empty and unpriced candidates. the 300-pool cap is therefore a computational budget, not evidence that omitted pools cannot improve the answer. eligible routes increased from 736 to 31,346 in the larger catalog. these timings used seven warmed, alternating trials per catalog on python 3.14.6, separately from the earlier scaling studies.
+<!-- added: pool-count -->
+- catalog: [1,752 pools](results/pool-count/1752/scan.json).
+- winning token path: [weth → `0x86fadb80d8d2cff3c3680819e4da99c10232ba0f` → `0x4d13d624a87baa278733c068a174412afa9ca6c8` → weth](results/pool-count/1752/scan.json).
+- input: [0.015294157429340038 weth](results/pool-count/REPORT.md).
+- predicted output: [0.614780875897791337 weth](results/pool-count/REPORT.md).
+- predicted return multiple, output / input: [40.197107×, calculated from `amount_out / amount_in`](results/pool-count/1752/scan.json); not the profit / input multiple.
+- hop count: [3](results/pool-count/REPORT.md).
+- middle pool: [`0x8a982c9430c5ba14f3ecfa4a910704d0ab474d04`; depth rank 775; estimated depth 0.000467536468530481 weth](results/pool-count/REPORT.md).
+- gross-positive share: [8,028](results/pool-count/1752/scan.json) / [31,346 eligible routes](results/pool-count/measurement.json) = [25.6109%, calculated](results/pool-count/REPORT.md).
+- execution: [NOT execution validated; neither winning route executed](results/pool-count/execution-check/REPORT.md).
 
 ## what repeated snapshots can reuse
 
@@ -94,3 +128,8 @@ the default pruning rule shares a principle with vehicle routing: if even the mo
 the model assumes standard transfers and constant-product v2 pools. transfer taxes, rebasing, financing, competing transactions and changes before execution are outside it. a longer run over consecutive blocks would show how often reuse pays for its setup and how long an opportunity lasts.
 
 the attempted fork execution check for the pool-count winners was blocked by historical-state access and provider rate limits. neither route was executed, so actual token receipts remain unknown. [execution-check status](results/pool-count/execution-check/REPORT.md). reproduction commands are in the [README](README.md); assistance and development responsibilities are in [AI_USAGE.md](AI_USAGE.md).
+
+## limitations and next steps
+
+<!-- added: pool-count -->
+1. [token-safety filtering](results/pool-count/execution-check/REPORT.md)

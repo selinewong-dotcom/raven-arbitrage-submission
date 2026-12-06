@@ -1,7 +1,8 @@
+# requires an archive-capable RPC_URL; sends transactions only to a local anvil fork on chain 31337.
 """Measurement harness: mainnet reads; transactions only to chain 31337 on localhost."""
 import json, time, subprocess, os
 from pathlib import Path
-ROOT=Path(__file__).resolve().parent
+ROOT=Path(__file__).resolve().parents[1] / "results" / "pool-count" / "execution-check"
 UP=os.environ.get('RPC_URL','https://ethereum-rpc.publicnode.com'); LOCAL='http://127.0.0.1:18545'
 BLOCK='0x1957b63'; HASH='0x09459499270e017b48a84cab915a46b1f6420703ca3aa1ef6c5a5a70370105b4'
 WETH='0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'

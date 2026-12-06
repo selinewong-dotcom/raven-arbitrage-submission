@@ -37,7 +37,7 @@ anvil was absent. official Foundry v1.10.1 binaries were downloaded into `/tmp/r
 
 ## prepared continuation
 
-[check.py](check.py) is a measurement-only harness, not solver code. it reads `RPC_URL` for historical metadata and sends mutations only to `http://127.0.0.1:18545`, asserting local chain id 31337. start anvil with an archive-capable endpoint at the pinned block, then run the harness with the same endpoint. do not place private endpoint credentials in this report or commit them.
+[execution_check.py](../../../benchmarks/execution_check.py) is a measurement-only harness, not solver code. it reads `RPC_URL` for historical metadata and sends mutations only to `http://127.0.0.1:18545`, asserting local chain id 31337. start anvil with an archive-capable endpoint at the pinned block, then run the harness with the same endpoint. do not place private endpoint credentials in this report or commit them.
 
 the harness impersonates weth-holding pool account `0xb4e16d0168e52d35cacd2c6185b44281ec28c9dc`, verifies its balance, and funds only its local native-eth gas balance. it does not alter token balances or reserves. this is a contract account, so any eventual result is specific to that impersonated sender, not proof of unrestricted trading by a fresh wallet.
 
