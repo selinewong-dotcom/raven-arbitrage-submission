@@ -1,5 +1,14 @@
 # raven: finding and sizing multi-hop arbitrage
 
+## approach
+
+<!-- verbatim:start -->
+how i realised that the way ai approaches hard problems that we couldnt solve is because that it finds connections between very unrelated fields of study, and by reading an unimaginable amount of papers that humans cannot do hence why we arent able to solve the thing because we just arent able to read that amount of papers in our lifetime even but the answer is actually there already. when solving this i tried to apply that concept
++the realisation that this is a temporal graph problem since the prices keep changing = the fact that edges are time based means routes can or cannot be reused if 100% change + understanding the use of cache to avoid recalculation.
+then when approaching everything breaking everything down into smaller optimisation problems that we can just optimise and find a good approach for each. this one i tried to find online for connections using ai to read as many research papers as posssible to find if they have breakthroughs in different areas that can be applied.
+throughout the entire process iterate benchmarking + measuring performance to understand which direction to take
+<!-- verbatim:end -->
+
 ## mainnet finding
 
 the best exchange rate for a tiny trade can point to the wrong route for a larger one. in this mainnet replay, a route with a lower starting rate could take about three times the input and returned **2.21 times the verified gross profit**.
@@ -15,7 +24,8 @@ the gas model assumes 60,000 gas plus 85,000 per swap, the observed base fee and
 
 ## assumptions
 
-<!-- added: pool-count -->
+i read the first 1,000 entries per factory as a bounded discovery budget on a free public endpoint. i kept the 300 deepest pools to match the brief's “few hundred top pools”. i sampled the oldest factory entries, not a random or liquidity-based selection. this covered only 0.189% of uniswap v2 but 20.64% of sushiswap.
+
 - block: [26,573,667](results/pool-count/1752/snapshot_26573667.json).
 - uniswap v2: [529,364 registered pairs; first 1,000 indices; 0.189% covered](results/pool-count/REPORT.md).
 - sushiswap v2: [4,845 registered pairs; first 1,000 indices; 20.64% covered](results/pool-count/REPORT.md).
@@ -63,7 +73,8 @@ both misses occurred on four-hop rings. golden-section search was about five tim
 
 ## benchmarks
 
-<!-- added: pool-count -->
+i tested whether 300 pools was enough by scanning the same block with all 1,752 priceable pools. eligible routes rose from 736 to 31,346, about 43x. median scan time rose from 10.58 ms to 2.53 s, about 239x.
+
 | claim tested | workload | metrics | what it does not show |
 | --- | --- | --- | --- |
 | retained-pool cutoff: coverage versus scan cost | [300 versus 1,752 pools; block 26,573,667; up to 4 hops; 1 weth cap](results/pool-count/REPORT.md) | [eligible routes, gross-positive quotes, scan times, depth cutoff](results/pool-count/REPORT.md) | [execution validity, whole-factory coverage, sustained performance, optimal cutoff](results/pool-count/REPORT.md) |
@@ -93,7 +104,8 @@ a separate three-hop study across five seeds and 11 timed solves per seed illust
 
 ## results
 
-<!-- added: pool-count -->
+i found a predicted return of about 40x through a pool ranked 775th with almost no estimated liquidity, while about a quarter of routes looked profitable. i treated this as a suspected model artefact, not real profit: such a return in a finalised block needed checking, and transfer taxes or tokens i cannot sell can break the model's assumptions; [mclaughlin et al.](https://www.usenix.org/system/files/usenixsecurity23-mclaughlin.pdf) also account for fee-on-transfer tokens. i tried a local mainnet fork, but publicnode required a personal archive token and drpc rate-limited the fork. neither route was executed, so i did not count the predicted return as profit.
+
 - catalog: [1,752 pools](results/pool-count/1752/scan.json).
 - winning token path: [weth → `0x86fadb80d8d2cff3c3680819e4da99c10232ba0f` → `0x4d13d624a87baa278733c068a174412afa9ca6c8` → weth](results/pool-count/1752/scan.json).
 - input: [0.015294157429340038 weth](results/pool-count/REPORT.md).
@@ -119,17 +131,20 @@ in the first transition, keeping 38 evaluations saved only three sizing calls. t
 
 the earlier study used 15 timed trials per method and the adjacent study used 16. each ranking was checked against fresh unpruned enumeration. setup, rpc, disk and verification were outside the update timings. [cache study](benchmarks/cache_updates.py) · [cache results](results/cache-updates.json) · [adjacent replay](benchmarks/live_replay.py)
 
-## alternatives and limits
+## alternatives
 
 optional implementations answer different questions. `prime` and `prime-index` preserve structural route coverage through expanded shortcuts; `rich` and `pipeline` sample candidates and can miss profitable routes. sampled reports omit a global profit certificate. `top` uses bounds to avoid sizing candidates that cannot displace its current winners, while `deadlines` measures verified profit reached by elapsed time. [method dispatch](raven/research.py) · [comparison harness](benchmarks/research_cycles.py) · [saved comparisons](results/research-cycles.json) [prime](https://arxiv.org/html/2603.08337v1) · [rich](https://www.vldb.org/pvldb/vol18/p4081-luo.pdf)
 
 the default pruning rule shares a principle with vehicle routing: if even the most favourable way home loses money, the search can drop that branch. a separate best-first prototype tested a stronger cutoff against the best trade already found. a molecular-dynamics prototype put buffers around pool reserves to reuse a profit ceiling between blocks. its end-to-end saving remains unmeasured. [vehicle routing](https://doi.org/10.1002/net.20212) · [molecular dynamics](https://doi.org/10.1016/0010-4655(90)90007-N)
 
-the model assumes standard transfers and constant-product v2 pools. transfer taxes, rebasing, financing, competing transactions and changes before execution are outside it. a longer run over consecutive blocks would show how often reuse pays for its setup and how long an opportunity lasts.
-
-the attempted fork execution check for the pool-count winners was blocked by historical-state access and provider rate limits. neither route was executed, so actual token receipts remain unknown. [execution-check status](results/pool-count/execution-check/REPORT.md). reproduction commands are in the [README](README.md); assistance and development responsibilities are in [AI_USAGE.md](AI_USAGE.md).
+reproduction commands are in the [README](README.md); assistance and development responsibilities are in [AI_USAGE.md](AI_USAGE.md).
 
 ## limitations and next steps
 
-<!-- added: pool-count -->
+i made token-safety filtering my top next step. widening the pool universe added much more computation and many suspect routes, so i need to check which quotes survive real token behaviour before calling them profit.
+
 1. [token-safety filtering](results/pool-count/execution-check/REPORT.md)
+
+2. consecutive-block replay: setup cost, reuse and opportunity lifetime.
+
+the model assumes standard transfers and constant-product v2 pools. transfer taxes, rebasing, financing, competing transactions and changes before execution are outside it. [execution-check status](results/pool-count/execution-check/REPORT.md)
