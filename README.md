@@ -1,8 +1,7 @@
 Seline Wongso
 <selinewongso@gmail.com>
 
-the rust cli discovers pools on ethereum and records their reserves.
-the solver searches round trips of two to four swaps with a starting budget of up to 1 weth. it ranks each trade by the weth returned minus the weth spent, after exchange fees, price impact and rounding.
+scan saved ethereum pool reserves for profitable round trips. [algorithm and benchmark results](WRITEUP.md)
 
 ## capture ethereum reserves and scan
 
@@ -24,5 +23,3 @@ python3 -m unittest discover -s tests -v
 ```
 
 `cargo test --locked`
-
-[docs/WRITEUP.md](docs/WRITEUP.md)

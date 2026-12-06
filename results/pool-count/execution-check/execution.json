@@ -1,0 +1,39 @@
+{
+  "block": 26573667,
+  "block_hash": "0x09459499270e017b48a84cab915a46b1f6420703ca3aa1ef6c5a5a70370105b4",
+  "holder": "0xb4e16d0168e52d35cacd2c6185b44281ec28c9dc",
+  "metadata": [
+    {
+      "address": "0x86fadb80d8d2cff3c3680819e4da99c10232ba0f",
+      "name": {
+        "error": "HTTP Error 403: Forbidden"
+      },
+      "symbol": {
+        "error": "HTTP Error 403: Forbidden"
+      },
+      "decimals": {
+        "error": "HTTP Error 403: Forbidden"
+      },
+      "totalSupply": {
+        "error": "HTTP Error 403: Forbidden"
+      }
+    },
+    {
+      "address": "0x4d13d624a87baa278733c068a174412afa9ca6c8",
+      "name": {
+        "error": "HTTP Error 403: Forbidden"
+      },
+      "symbol": {
+        "error": "HTTP Error 403: Forbidden"
+      },
+      "decimals": {
+        "error": "HTTP Error 403: Forbidden"
+      },
+      "totalSupply": {
+        "error": "HTTP Error 403: Forbidden"
+      }
+    }
+  ],
+  "routes": [],
+  "error": "URLError(ConnectionRefusedError(61, 'Connection refused'))"
+}
