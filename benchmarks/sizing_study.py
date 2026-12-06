@@ -6,7 +6,7 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter_ns
 
-from benchmarks.compare_raven import continuous_choice, replay, sizing_rings
+from benchmarks.compare_sizing import continuous_choice, replay, sizing_rings
 from raven.solver import _Hop, _size
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"

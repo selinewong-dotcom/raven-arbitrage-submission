@@ -363,7 +363,7 @@ the default discovery budget covers the first 1,000 pair entries at each exchang
 
 under the assumed 400,000 gas for four swaps, the winning quote could pay at most 1.56 gwei per gas. the observed base fee alone was above 2.71 gwei at both blocks. even the modelled cost of a two-swap route exceeded the gross-profit upper bound for the catalog. no transaction was submitted. the simulation assumes standard v2 pools and token transfers, and the quotes cannot establish execution cost, inclusion or what a competing trade would have changed. [Gas assumptions and block data](#would-the-trade-pay-for-gas)
 
-ranking trades after gas would answer a further question. at block 26,553,595 the best verified four-hop quote was 0.000011558056192441 weth. under the historical benchmark's assumption of 400,000 gas for four swaps, that profit could pay about 0.029 gwei per gas. a 1 gwei tip would already exceed it. this is a cost scenario for a recorded market. [Gross quote](#results-from-the-saved-run) · [Gas assumptions](../benchmarks/compare_raven.py)
+ranking trades after gas would answer a further question. at block 26,553,595 the best verified four-hop quote was 0.000011558056192441 weth. under the historical benchmark's assumption of 400,000 gas for four swaps, that profit could pay about 0.029 gwei per gas. a 1 gwei tip would already exceed it. this is a cost scenario for a recorded market. [Gross quote](#results-from-the-saved-run) · [Gas assumptions](../benchmarks/compare_sizing.py)
 
 #### read a profit figure
 
@@ -379,7 +379,7 @@ the project already has the rich-inspired colour search, order-inspired index, p
 
 #### would the trade pay for gas?
 
-the historical benchmark assumes 60,000 gas plus 85,000 per swap and adds a 1 gwei tip to the observed base fee. a four-swap trade then uses 400,000 gas. its gross profit could cover an all-in price of **1.5611 gwei per gas**, below the base fee alone at either block. weth profit and eth gas are compared at 1:1. [Gas model](../benchmarks/compare_raven.py) · [Observed base fees](../results/live-mainnet-2026-12-04/headers.json)
+the historical benchmark assumes 60,000 gas plus 85,000 per swap and adds a 1 gwei tip to the observed base fee. a four-swap trade then uses 400,000 gas. its gross profit could cover an all-in price of **1.5611 gwei per gas**, below the base fee alone at either block. weth profit and eth gas are compared at 1:1. [Gas model](../benchmarks/compare_sizing.py) · [Observed base fees](../results/live-mainnet-2026-12-04/headers.json)
 
 ## results
 

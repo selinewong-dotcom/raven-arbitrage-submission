@@ -1,4 +1,4 @@
-"""Run offline: python3 -m benchmarks.compare_raven. Uses only the standard library."""
+"""Run offline: python3 -m benchmarks.compare_sizing. Uses only the standard library."""
 import json
 import platform
 import random
