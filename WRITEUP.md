@@ -42,7 +42,7 @@ this problem can be broken down into 11 optimisation problems, each written with
 | 10 | execution decision | act or not, given payoff, cost + competition | gas model only |
 | 11 | validity filtering | spot unsafe tokens before trusting a quote | not built, top next step |
 
-the ones optimised + measured here are 5, 6 and 7, the rest are covered under alternatives + next steps.
+the main comparisons here measure pruning, trade sizing, pool selection and incremental updates. optional top-route and deadline searches are covered under alternatives.
 
 ## mainnet finding
 
@@ -70,7 +70,7 @@ the first 1,000 entries per factory were read as a bounded discovery budget on a
 
 ## the default solver
 
-rust reads reserves from uniswap v2 and sushiswap v2 at one block hash so every swap uses balances that actually existed together. by default the collector looks at the first 1,000 factory entries per exchange + keeps up to 300 pools ranked by estimated weth depth, then python searches the saved snapshot offline. [capture summary](results/live-mainnet-2026-12-04/snapshot_26559139.json)
+rust reads reserves from uniswap v2 and sushiswap v2 at one block hash so every quote uses recorded reserves from the same block. by default the collector looks at the first 1,000 factory entries per exchange + keeps up to 300 pools ranked by estimated weth depth, then python searches the saved snapshot offline. [capture summary](results/live-mainnet-2026-12-04/snapshot_26559139.json)
 
 tokens = graph vertices and each pool = two directed swap edges. pool identities stay separate even when two pools trade the same tokens, since buying on one venue + selling on another can form a two-swap loop. a legal route returns to its starting token in two to four swaps without repeating a token or pool, and excluding repeated pools means each hop can use its saved reserves without simulating how an earlier trade changed a later visit.
 
@@ -94,7 +94,7 @@ removing the intermediate floors composes a route into `A*x/(B+C*x)`, and subtra
 
 inputs get checked exhaustively when the cap is at most 64 raw units. otherwise raven probes around the continuous peak + at the cap, works backwards through the swaps to find inputs that hit a quoted output or the next output step, then refines promising input intervals with a budget of 32 splits. an interval ceiling = the tighter of its continuous bound and `quote(hi) - lo`, since output cant exceed the quote at its largest input + cost cant be less than its smallest input.
 
-an interval whose ceiling cant beat the best profit seen needs no more work, and if the refinement budget runs out first the solver keeps the unresolved upper bound. a positive quote proves that profit is attainable at that input + verified profit = global bound in a complete route search certifies the maximum under the model, while a nonzero gap means the size search is still unresolved even if every eligible route was considered.
+an interval whose ceiling cant beat the best profit seen needs no more work, and if the refinement budget runs out first the solver keeps the unresolved upper bound. a positive quote proves that profit is attainable at that input under the model, not that the trade can execute + verified profit = global bound in a complete route search certifies the maximum under the model, while a nonzero gap means the size search is still unresolved even if every eligible route was considered.
 
 the sizing study generated 900 synthetic rings across five seeds (300 each of two, three and four hops) + a separate integer replay checked both directions and every input from zero through 2,048. accuracy below = the 746 rings with positive optimal profit, timings include all 900. [oracle and workload](benchmarks/compare_sizing.py) · [saved cases](results/comparison.json)
 
@@ -183,3 +183,5 @@ token-safety filtering is now the top next step = widening the pool universe add
 2. consecutive-block replay: setup cost, reuse and opportunity lifetime.
 
 the model assumes standard transfers + constant-product v2 pools, so transfer taxes, rebasing, financing, competing transactions and changes before execution are outside it. [execution-check status](results/pool-count/execution-check/REPORT.md)
+
+i spent approximately 15 hours on this challenge.
